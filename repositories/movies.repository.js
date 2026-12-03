@@ -1,0 +1,57 @@
+import { pool } from "../db.js";
+
+//Get all movies
+export async function getAll() {
+  const result = await pool.query(`
+    SELECT movies.id, movies.title, movies.runtime, movies.release_date,
+           genres.name AS genre
+    FROM movies
+    JOIN genres ON movies.genre_id = genres.id
+    ORDER BY movies.id
+  `);
+  return result.rows;
+}
+
+//Get single movie by ID
+export async function getById(id) {
+  const result = await pool.query(`
+    SELECT movies.id, movies.title, movies.runtime, movies.release_date,
+           genres.name AS genre
+    FROM movies
+    JOIN genres ON movies.genre_id = genres.id
+    WHERE movies.id = $1
+  `, [id]);
+
+  if (result.rowCount === 0) {
+    return null;
+  }
+  return result.rows[0];
+}
+
+//Create new movie
+export async function create(movie) {
+  const result = await pool.query(
+    "INSERT INTO movies (title, genre_id, runtime, release_date) VALUES ($1, $2, $3, $4) RETURNING *",
+    [movie.title, movie.genre_id, movie.runtime, movie.release_date]
+  );
+  return result.rows[0];
+}
+
+//Update existing movie
+export async function update(id, movie) {
+  const result = await pool.query(
+    "UPDATE movies SET title = $1, genre_id = $2, runtime = $3, release_date = $4 WHERE id = $5 RETURNING *",
+    [movie.title, movie.genre_id, movie.runtime, movie.release_date, id]
+  );
+  if (result.rowCount === 0) {
+    return null;
+  } else {
+    return result.rows[0];
+  }
+}
+
+//Delete single movie by ID
+export async function remove(id) {
+  const result = await pool.query("DELETE FROM movies WHERE id = $1", [id]);
+  return result.rowCount > 0;
+}
