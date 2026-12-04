@@ -4,7 +4,7 @@ import { pool } from "../db.js";
 export async function getAll() {
   const result = await pool.query(`
     SELECT movies.id, movies.title, movies.runtime, movies.release_date,
-           genres.name AS genre
+    genres.name AS genre
     FROM movies
     JOIN genres ON movies.genre_id = genres.id
     ORDER BY movies.id
@@ -16,7 +16,7 @@ export async function getAll() {
 export async function getById(id) {
   const result = await pool.query(`
     SELECT movies.id, movies.title, movies.runtime, movies.release_date,
-           genres.name AS genre
+    genres.name AS genre
     FROM movies
     JOIN genres ON movies.genre_id = genres.id
     WHERE movies.id = $1
