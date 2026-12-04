@@ -38,8 +38,7 @@ export async function update(req, res) {
   const newMovieData = MovieDto.parse(req.body);
   const movie = await moviesRepository.update(id, newMovieData);
 
-  const oldMovie = await moviesRepository.getById(id);
-  if (!oldMovie) throw new HTTPError(404, "Movie does not exist");
+  if (!movie) throw new HTTPError(404, "Movie does not exist");
 
   return res.status(200).json(movie);
 }

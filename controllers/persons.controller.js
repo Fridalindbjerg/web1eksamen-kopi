@@ -1,5 +1,6 @@
 import * as personsRepository from "../repositories/persons.repository.js";
 import HTTPError from "../errorhandling/HTTPError.js";
+import { PersonDto } from "../dtos/persons.dto.js";
 
 // Get all persons
 export async function getAll(req, res) {
@@ -23,7 +24,8 @@ export async function getById(req, res) {
 // Create new person
 export async function create(req, res) {
   const person = req.body;
-  const newPerson = await personsRepository.create(person);
+  const newPersonData = PersonDto.parse(person);
+  const newPerson = await personsRepository.create(newPersonData);
   
   if(newPerson) {
   return res.status(201).json(newPerson);
@@ -34,10 +36,11 @@ export async function create(req, res) {
 // Update existing person
 export async function update(req, res) {
   const id = req.params.id;
-  const person = await personsRepository.update(id, req.body);
+  const newPersonData = PersonDto.parse(req.body);
+  const person = await personsRepository.update(id, newPersonData);
 
-  const oldPerson = await personsRepository.getById(id);
-  if (!oldPerson) throw new HTTPError(404, "Person does not exist");
+  
+  if (!person) throw new HTTPError(404, "Person does not exist");
 
   return res.status(200).json(person);
 }
