@@ -27,10 +27,10 @@ export async function create(req, res) {
   const newMovieData = MovieDto.parse(movie);
   const newMovie = await moviesRepository.create(newMovieData);
   res.status(201).json(newMovie);
+  throw new HTTPError(404, "Movie not found");
 }
   
-    throw new HTTPError(404, "Movie not found");
-} 
+
 
 // Update existing movie
 export async function update(req, res) {
