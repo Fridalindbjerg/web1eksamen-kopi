@@ -1,6 +1,7 @@
 info:
   name: Update single role
   type: http
+  seq: 1
 
 http:
   method: PUT
@@ -9,6 +10,12 @@ http:
     - name: id
       value: ""
       type: path
+  body:
+    type: json
+    data: |-
+      {
+        "name": ""
+      }
   auth: inherit
 
 settings:

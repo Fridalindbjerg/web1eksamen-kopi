@@ -1,24 +1,26 @@
 import * as moviesRepository from "../repositories/movies.repository.js";
 import HTTPError from "../errorhandling/HTTPError.js";
 
-
+// Get all movies
 export async function getAll(req, res) {
     const allMovies = await moviesRepository.getAll();
     console.log("all Movies:", allMovies);
     res.json(allMovies);
 }
 
+// Get a single movie
 export async function getById(req, res) {
   const id = req.params.id;
   const movie = await moviesRepository.getById(id);
 
   if (movie) {
-    res.status(200).json(movie);
+    return res.status(200).json(movie);
   }
 
   throw new HTTPError(404, "Movie not found")
 }
 
+// Create new movies
 export async function create(req, res) {
   const movie = req.body;
   const newMovie = await moviesRepository.create(movie);
@@ -29,6 +31,7 @@ export async function create(req, res) {
     throw new HTTPError(404, "Movie not found");
 } 
 
+// Update existing movie
 export async function update(req, res) {
   const id = req.params.id;
   const movie = await moviesRepository.update(id, req.body);
@@ -38,6 +41,8 @@ export async function update(req, res) {
 
   return res.status(200).json(movie);
 }
+
+// Delete existing movie
 
 //OBS denne (DELETE) hedder remove og ikke delete, da delete er et
 //reserveret ord i JS.
