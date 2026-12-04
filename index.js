@@ -1,6 +1,7 @@
 import express from "express";
 import errorhandler from "./errorhandling/errorhandler.js";
 import moviesRouter from "./routers/movies.router.js";
+import rolesRouter from "./routers/roles.router.js";
 
 const app = express();
 const port = 3000;
@@ -12,7 +13,7 @@ app.get("/", (req, res) => res.send("Hello World"));
 app.use("/movies", moviesRouter);
 // app.use("/persons", personsRouter);
 // app.use("/genres", genresRouter);
-// app.use("/roles", rolesRouter);
+app.use("/roles", rolesRouter);
 
 app.use(errorhandler);
 
