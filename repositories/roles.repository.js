@@ -37,9 +37,3 @@ export async function update(id, role) {
     const updatedId = result.rows[0].id;
     return getById(updatedId);
 }
-
-//Delete single role by ID
-export async function remove(id) {
-  const result = await pool.query("DELETE FROM roles WHERE id = $1", [id]);
-  return result.rowCount > 0;
-}

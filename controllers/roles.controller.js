@@ -23,6 +23,8 @@ export async function getById(req, res) {
 // Create new role
 export async function create(req, res) {
   const role = req.body;
+
+  // RETTES EVT MED ZOD!!!
   if (!req.body.name) throw new HTTPError(400, "Name is required");
   
   const newRole = await rolesRepository.create(role);

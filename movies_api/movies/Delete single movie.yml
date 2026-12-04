@@ -1,6 +1,7 @@
 info:
   name: Delete single movie
   type: http
+  seq: 5
 
 http:
   method: DELETE
