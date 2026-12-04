@@ -3,6 +3,8 @@ import errorhandler from "./errorhandling/errorhandler.js";
 import moviesRouter from "./routers/movies.router.js";
 import rolesRouter from "./routers/roles.router.js";
 import genresRouter from "./routers/genres.router.js";
+import personsRouter from "./routers/persons.router.js";
+
 
 const app = express();
 const port = 3000;
@@ -12,7 +14,7 @@ app.use(express.json());
 app.get("/", (req, res) => res.send("Hello World"));
 
 app.use("/movies", moviesRouter);
-// app.use("/persons", personsRouter);
+app.use("/persons", personsRouter);
 app.use("/genres", genresRouter);
 app.use("/roles", rolesRouter);
 
