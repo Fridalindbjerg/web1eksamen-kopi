@@ -1,14 +1,16 @@
 import * as genresRepository from "../repositories/genres.repository.js";
+import { GenreDto } from "../dtos/genres.dto.js";
+
 import HTTPError from "../errorhandling/HTTPError.js";
 
-// Get all movies
+// Get all genres
 export async function getAll(req, res) {
     const allGenres = await genresRepository.getAll();
     console.log("all Genres:", allGenres);
     res.json(allGenres);
 }
 
-// Get a single movie
+// Get a single genre
 export async function getById(req, res) {
   const id = req.params.id;
   const genre = await genresRepository.getById(id);
@@ -24,8 +26,8 @@ export async function getById(req, res) {
 // Create new genre
 export async function create(req, res) {
   const genre = req.body;
-  const newGenre = await genresRepository.create(genre);
-  
+  const newGenreData = GenreDto.parse(genre);
+  const newGenre = await genresRepository.create(newGenreData);
   if(newGenre) {
   return res.status(201).json(newGenre);
   }
@@ -35,10 +37,11 @@ export async function create(req, res) {
 // Update existing genre
 export async function update(req, res) {
   const id = req.params.id;
-  const genre = await genresRepository.update(id, req.body);
+  const newGenreData = GenreDto.parse(req.body);
+  const genre = await genresRepository.update(id, newGenreData);
 
-  const oldGenre = await genresRepository.getById(id);
-  if (!oldGenre) throw new HTTPError(404, "Genre does not exist");
+
+  if (!genre) throw new HTTPError(404, "Genre does not exist");
 
   return res.status(200).json(genre);
 }
