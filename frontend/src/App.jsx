@@ -1,13 +1,8 @@
 import "./App.css";
+import MovieList from "./components/test";
 
 function App() {
-  async function fetchData() {
-    const response = await fetch("http://localhost:3000/movies");
-    const data = await response.json();
-    console.log(data);
-  }
-
-  fetchData();
+  return <MovieList />;
 }
 
 export default App;
