@@ -32,22 +32,22 @@ export async function getById(id) {
 export async function create(movie) {
   const result = await pool.query(
     "INSERT INTO movies (title, genre_id, runtime, release_date) VALUES ($1, $2, $3, $4) RETURNING *",
-    [movie.title, movie.genre_id, movie.runtime, movie.release_date]
+    [movie.title, movie.genre_id, movie.runtime, movie.release_date],
   );
-  return result.rows[0];
+  if (result.rowCount === 0) return null;
+  const updatedId = result.rows[0].id;
+  return getById(updatedId);
 }
 
 //Update existing movie
 export async function update(id, movie) {
   const result = await pool.query(
-    "UPDATE movies SET title = $1, genre_id = $2, runtime = $3, release_date = $4 WHERE id = $5 RETURNING *",
-    [movie.title, movie.genre_id, movie.runtime, movie.release_date, id]
+    "UPDATE movies SET title = $1, genre_id = $2, runtime = $3, release_date = $4 WHERE id = $5 RETURNING id",
+    [movie.title, movie.genre_id, movie.runtime, movie.release_date, id],
   );
-  if (result.rowCount === 0) {
-    return null;
-  } else {
-    return result.rows[0];
-  }
+  if (result.rowCount === 0) return null;
+  const updatedId = result.rows[0].id;
+  return getById(updatedId);
 }
 
 //Delete single movie by ID

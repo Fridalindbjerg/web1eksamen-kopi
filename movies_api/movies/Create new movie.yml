@@ -1,11 +1,20 @@
 info:
   name: Create new movie
   type: http
-  seq: 2
+  seq: 3
 
 http:
   method: POST
   url: http://localhost:3000/movies
+  body:
+    type: json
+    data: |-
+      {
+        "title": "",
+        "genre_id": "",
+        "runtime": "in minutes",
+        "release_date": "year-md-dd"
+      }
   auth: inherit
 
 settings:
