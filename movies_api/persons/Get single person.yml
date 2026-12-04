@@ -1,6 +1,7 @@
 info:
   name: Get single person
   type: http
+  seq: 2
 
 http:
   method: GET

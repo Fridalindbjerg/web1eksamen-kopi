@@ -1,7 +1,7 @@
 info:
   name: Update single person
   type: http
-  seq: 1
+  seq: 4
 
 http:
   method: PUT
@@ -10,6 +10,17 @@ http:
     - name: id
       value: ""
       type: path
+  body:
+    type: json
+    data: |-
+      {
+        "name": "",
+        "birth_date": "yyyy-mm-dd",
+        "death_date": "yyyy-mm-dd",
+        "description": "",
+        "gender": "",
+        "nationality": ""
+      }
   auth: inherit
 
 settings:
