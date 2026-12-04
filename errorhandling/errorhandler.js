@@ -8,7 +8,7 @@ export default (err, req, res, next) => {
   let message = err.message || "something went wrong";
 
   if (err.statusCode == 404) {
-    error = "not found";
+    error = "movie not found";
   } else if (err.statusCode == 400) {
     error = "bad request";
   } else if (err.statusCode == 409) {
