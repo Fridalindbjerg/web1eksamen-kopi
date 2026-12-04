@@ -1,5 +1,5 @@
 import express from "express";
-// import errorhandler from "./errorhandling/errorhandler.js";
+import errorhandler from "./errorhandling/errorhandler.js";
 import moviesRouter from "./routers/movies.router.js";
 
 const app = express();
@@ -14,6 +14,6 @@ app.use("/movies", moviesRouter);
 // app.use("/genres", genresRouter);
 // app.use("/roles", rolesRouter);
 
-// app.use(errorhandler);
+app.use(errorhandler);
 
 app.listen(port, () => console.log(`Server running on http://localhost:${port}`));
