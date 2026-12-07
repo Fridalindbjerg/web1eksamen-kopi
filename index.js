@@ -1,14 +1,11 @@
 import express from "express";
+import cors from "cors";
 import errorhandler from "./errorhandling/errorhandler.js";
 import moviesRouter from "./routers/movies.router.js";
-<<<<<<< HEAD
 import rolesRouter from "./routers/roles.router.js";
 import genresRouter from "./routers/genres.router.js";
 import personsRouter from "./routers/persons.router.js";
 
-=======
-import cors from "cors";
->>>>>>> implementing-frontend
 
 const app = express();
 
