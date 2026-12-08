@@ -1,4 +1,5 @@
 import * as moviesRepository from "../repositories/movies.repository.js";
+import * as moviesService from "../services/movies.service.js";
 import { MovieDto } from "../dtos/movies.dto.js";
 import HTTPError from "../errorhandling/HTTPError.js";
 
@@ -12,34 +13,22 @@ export async function getAll(req, res) {
 // Get a single movie
 export async function getById(req, res) {
   const id = req.params.id;
-  const movie = await moviesRepository.getById(id);
-
-  if (movie) {
-    return res.status(200).json(movie);
-  }
-
-  throw new HTTPError(404, "Movie not found")
+  const movie = await moviesService.getById(id);
+  return res.status(200).json(movie);
 }
 
 // Create new movies
 export async function create(req, res) {
-  const movie = req.body;
-  const newMovieData = MovieDto.parse(movie);
-  const newMovie = await moviesRepository.create(newMovieData);
+  const body = req.body;
+  const newMovie = await moviesService.create(body);
   res.status(201).json(newMovie);
-  throw new HTTPError(404, "Movie not found");
 }
-  
-
 
 // Update existing movie
 export async function update(req, res) {
   const id = req.params.id;
-  const newMovieData = MovieDto.parse(req.body);
-  const movie = await moviesRepository.update(id, newMovieData);
-
-  if (!movie) throw new HTTPError(404, "Movie does not exist");
-
+  const body = req.body;
+  const movie = await moviesService.update(id, body);
   return res.status(200).json(movie);
 }
 
@@ -53,5 +42,6 @@ export async function remove(req, res) {
 
   if (deleted) return res.sendStatus(204);
 
+  // måske ikke 404, men en er slettet - 404 er jo negativ
   throw new HTTPError(404, "Movie does not exist");
 }
