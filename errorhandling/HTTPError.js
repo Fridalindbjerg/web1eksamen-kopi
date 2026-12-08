@@ -1,8 +1,9 @@
 class HTTPError extends Error {
-    constructor(statusCode, message) {
+    constructor(statusCode, message, suggestion) {
         super(message);
         this.statusCode = statusCode;
         this.message = message;
+        this.suggestion = suggestion;
 
     }
 }
