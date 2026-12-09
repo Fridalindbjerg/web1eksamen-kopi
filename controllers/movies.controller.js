@@ -37,10 +37,7 @@ export async function update(req, res) {
 //reserveret ord i JS.
 export async function remove(req, res) {
   const id = req.params.id;
-  const deleted = await moviesRepository.remove(id);
+  const deleted = await moviesService.remove(id);
 
-  if (deleted) return res.sendStatus(204);
-
-  // måske ikke 404, men en er slettet - 404 er jo negativ
-  throw new HTTPError(404, "Movie does not exist");
+  return res.sendStatus(204);
 }
