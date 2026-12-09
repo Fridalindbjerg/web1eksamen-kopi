@@ -4,7 +4,7 @@ import { MovieDto } from "../dtos/movies.dto.js";
 import HTTPError from "../errorhandling/HTTPError.js";
 import MovieModel from "../models/movies.model.js";
 
-// Get all movies
+// Get single movie by id
 export async function getById(id) {
   const movie = await moviesRepository.getById(id);
 
@@ -54,8 +54,8 @@ export async function update(id, body) {
 
 //Delete single movie by ID
 export async function remove(id) {
-    const deleted = await moviesRepository.remove(id);
+  const deleted = await moviesRepository.remove(id);
 
-    if (!deleted) throw new HTTPError(404, `Nothing was deleted. No movie found with id ${id}`, "Check if id is correct");
-    return deleted;
+  if (!deleted) throw new HTTPError(404, `Nothing was deleted. No movie found with id ${id}`, "Check if id is correct");
+  return deleted;
 }
