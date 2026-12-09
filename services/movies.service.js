@@ -4,6 +4,7 @@ import { MovieDto } from "../dtos/movies.dto.js";
 import HTTPError from "../errorhandling/HTTPError.js";
 import MovieModel from "../models/movies.model.js";
 
+// Get all movies
 export async function getById(id) {
   const movie = await moviesRepository.getById(id);
 
@@ -12,6 +13,7 @@ export async function getById(id) {
   return new MovieModel(movie);
 }
 
+//Get single movie by ID
 // Tjekker alle forretningsregler for en film.
 // async, fordi genre-tjekket spørger databasen.
 async function validateMovie(movieData) {
@@ -25,6 +27,7 @@ async function validateMovie(movieData) {
   }
 }
 
+// Create new movie
 export async function create(body) {
   // 1. Zod tjekker typer og format
   const newMovieData = MovieDto.parse(body);
@@ -37,6 +40,7 @@ export async function create(body) {
   return new MovieModel(newMovie);
 }
 
+// Update existing movie
 export async function update(id, body) {
   const newMovieData = MovieDto.parse(body);
 
@@ -46,4 +50,12 @@ export async function update(id, body) {
 
   if (!movie) throw new HTTPError(404, "Movie does not exist");
   return new MovieModel(movie);
+}
+
+//Delete single movie by ID
+export async function remove(id) {
+    const deleted = await moviesRepository.remove(id);
+
+    if (!deleted) throw new HTTPError(404, `Nothing was deleted. No movie found with id ${id}`, "Check if id is correct");
+    return deleted;
 }
