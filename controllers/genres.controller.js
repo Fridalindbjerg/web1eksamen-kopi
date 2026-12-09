@@ -1,49 +1,37 @@
 import * as genresRepository from "../repositories/genres.repository.js";
+import * as genresService from "../services/genres.service.js";
 import { GenreDto } from "../dtos/genres.dto.js";
-
 import HTTPError from "../errorhandling/HTTPError.js";
 
 // Get all genres
 export async function getAll(req, res) {
-    const allGenres = await genresRepository.getAll();
-    console.log("all Genres:", allGenres);
-    res.json(allGenres);
+  const allGenres = await genresRepository.getAll();
+  console.log("all Genres:", allGenres);
+  res.json(allGenres);
 }
 
-// Get a single genre
+// Get single genre by id
 export async function getById(req, res) {
   const id = req.params.id;
-  const genre = await genresRepository.getById(id);
-
-  if (genre) {
-    return res.status(200).json(genre);
-  }
-
-  throw new HTTPError(404, "Genre not found")
+  const genre = await genresService.getById(id);
+  return res.status(200).json(genre);
 }
-
 
 // Create new genre
 export async function create(req, res) {
-  const genre = req.body;
-  const newGenreData = GenreDto.parse(genre);
-  const newGenre = await genresRepository.create(newGenreData);
-  if(newGenre) {
-  return res.status(201).json(newGenre);
-  }
-    throw new HTTPError(404, "Genre not found");
-} 
+  const body = req.body;
+  const newGenre = await genresService.create(body);
+  res.status(201).json(newGenre);
+}
 
 // Update existing genre
 export async function update(req, res) {
   const id = req.params.id;
-  const newGenreData = GenreDto.parse(req.body);
-  const genre = await genresRepository.update(id, newGenreData);
+  const body = req.body;
 
+  const genre = await genresService.update(id, body);
 
-  if (!genre) throw new HTTPError(404, "Genre does not exist");
-
-  return res.status(200).json(genre);
+  res.status(200).json(genre);
 }
 
 // Delete existing genre
@@ -52,9 +40,7 @@ export async function update(req, res) {
 //reserveret ord i JS.
 export async function remove(req, res) {
   const id = req.params.id;
-  const deleted = await genresRepository.remove(id);
+  const deleted = await genresService.remove(id);
 
-  if (deleted) return res.sendStatus(204);
-
-  throw new HTTPError(404, "genre does not exist");
+  res.sendStatus(204);
 }
