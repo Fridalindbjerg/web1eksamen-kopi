@@ -15,12 +15,11 @@ export default (err, req, res, next) => {
     error = "conflict";
   }
 
+  
   res.status(statusCode).json({
     error: error,
     statusCode: statusCode,
     message: message,
     suggestion: err.suggestion,
-
   });
 };
-
