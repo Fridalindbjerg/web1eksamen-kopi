@@ -14,6 +14,11 @@ export async function getById(id) {
 export async function create(body) {
   // Zod tjekker typer og format
   const newGenreData = GenreDto.parse(body);
+
+  const doesExist = await genresRepository.getByName(newGenreData.name);
+
+  if (doesExist) throw new HTTPError(409, "Genre already exists");
+
   const newGenre = await genresRepository.create(newGenreData);
 
   return newGenre;

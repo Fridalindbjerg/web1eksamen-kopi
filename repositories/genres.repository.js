@@ -37,3 +37,13 @@ export async function remove(id) {
   const result = await pool.query("DELETE FROM genres WHERE id = $1", [id]);
   return result.rowCount > 0;
 }
+
+// C
+export async function getByName(name) {
+  const result = await pool.query("SELECT * FROM genres WHERE name ILIKE $1", [name]);
+
+  if (result.rowCount === 0) {
+    return null;
+  }
+  return true;
+}
