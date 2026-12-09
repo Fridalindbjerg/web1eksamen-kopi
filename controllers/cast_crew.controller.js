@@ -1,30 +1,23 @@
-import * as cast_crewRepository from "../repositories/cast_crew.repository.js";
-import HTTPError from "../errorhandling/HTTPError.js";
+import * as cast_crewService from "../services/cast_crew.service.js";
 
 export async function addCast_crew(req, res) {
   const { movie_id, person_id, role_id } = req.params;
-  const result = await cast_crewRepository.addCast_crew(
+  const result = await cast_crewService.addCast_crew(
     movie_id,
     person_id,
     role_id,
   );
 
-  if (result) {
-    return res.status(200).json(result);
-  }
-  throw new HTTPError(404, "The combination of id's does not exist");
+  res.status(200).json(result);
 }
 
 export async function removeCast_crew(req, res) {
   const { movie_id, person_id, role_id } = req.params;
 
-  const result = await cast_crewRepository.removeCast_crew(
+  const result = await cast_crewService.removeCast_crew(
     movie_id,
     person_id,
     role_id,
   );
-  if (result) {
-    return res.status(200).json(result);
-  }
-  throw new HTTPError(404, "The combination of id's does not exist");
+  res.status(200).json(result);
 }
