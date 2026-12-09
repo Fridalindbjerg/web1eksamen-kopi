@@ -1,0 +1,26 @@
+info:
+  name: add cast_crew copy
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: http://localhost:3000/movies/:movie_id/persons/:person_id/roles/:role_id
+  params:
+    - name: movie_id
+      value: ""
+      type: path
+    - name: person_id
+      value: ""
+      type: path
+    - name: role_id
+      value: ""
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
