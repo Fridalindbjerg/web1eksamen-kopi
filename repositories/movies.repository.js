@@ -14,18 +14,24 @@ export async function getAll() {
 
 //Get single movie by ID
 export async function getById(id) {
-  const result = await pool.query(`
-    SELECT movies.id, movies.title, movies.runtime, movies.release_date,
-    genres.name AS genre
+  const result = await pool.query(
+    `
+    SELECT movies.id, movies.title, movies.runtime, movies.release_date, persons.id as person_id, genres.id as genre_id,roles.id AS role_id,
+    genres.name AS genre, persons.name as name, roles.name as role 
     FROM movies
+    JOIN cast_crew on movies.id = cast_crew.movie_id
     JOIN genres ON movies.genre_id = genres.id
+    JOIN persons ON persons.id = cast_crew.person_id  
+    JOIN roles ON roles.id = cast_crew.role_id  
     WHERE movies.id = $1
-  `, [id]);
+  `,
+    [id],
+  );
 
   if (result.rowCount === 0) {
     return null;
   }
-  return result.rows[0];
+  return result.rows;
 }
 
 //Create new movie

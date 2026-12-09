@@ -1,6 +1,5 @@
 import * as moviesRepository from "../repositories/movies.repository.js";
 import * as moviesService from "../services/movies.service.js";
-import { MovieDto } from "../dtos/movies.dto.js";
 import HTTPError from "../errorhandling/HTTPError.js";
 
 // Get all movies

@@ -2,6 +2,7 @@ import * as moviesRepository from "../repositories/movies.repository.js";
 import * as genresRepository from "../repositories/genres.repository.js";
 import { MovieDto } from "../dtos/movies.dto.js";
 import HTTPError from "../errorhandling/HTTPError.js";
+import MovieModel from "../models/movies.model.js";
 
 export async function getById(id) {
   const movie = await moviesRepository.getById(id);
@@ -9,7 +10,7 @@ export async function getById(id) {
   if (!movie) throw new HTTPError(404, "Movie does not exist");
 
   // forsæt med constructor med arrays
-  return movie;
+  return new MovieModel(movie);
 }
 
 // Tjekker alle forretningsregler for en film.
