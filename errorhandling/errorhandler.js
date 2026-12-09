@@ -16,8 +16,11 @@ export default (err, req, res, next) => {
   }
 
   res.status(statusCode).json({
-    message: message,
     error: error,
     statusCode: statusCode,
+    message: message,
+    suggestion: err.suggestion,
+
   });
 };
+
