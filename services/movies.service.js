@@ -9,7 +9,6 @@ export async function getById(id) {
 
   if (!movie) throw new HTTPError(404, "Movie does not exist");
 
-  // forsæt med constructor med arrays
   return new MovieModel(movie);
 }
 
@@ -35,13 +34,16 @@ export async function create(body) {
 
   // 3. Repository gemmer i databasen
   const newMovie = await moviesRepository.create(newMovieData);
-  return newMovie;
+  return new MovieModel(newMovie);
 }
 
 export async function update(id, body) {
   const newMovieData = MovieDto.parse(body);
+
+  await validateMovie(newMovieData);
+
   const movie = await moviesRepository.update(id, newMovieData);
 
   if (!movie) throw new HTTPError(404, "Movie does not exist");
-  return movie;
+  return new MovieModel(movie);
 }

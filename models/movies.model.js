@@ -12,12 +12,15 @@ export default class Movie {
     this.genre_id = rows[0].genre_id;
     this.runtime = rows[0].runtime;
     this.release_date = rows[0].release_date;
-    this.persons = rows.map((row) => ({
-      person_id: row.person_id,
-      name: row.name,
-      role_id: row.role_id,
-      role: row.role,
-    }));
+    this.persons = rows
+      .filter((row) => row.person_id !== null)
+
+      .map((row) => ({
+        person_id: row.person_id,
+        name: row.name,
+        role_id: row.role_id,
+        role: row.role,
+      }));
 
     // 1) filmens egne felter fra rows[0]
     // 2) persons fra rows.map(...)
