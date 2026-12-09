@@ -10,10 +10,10 @@ http:
     type: json
     data: |-
       {
-        "title": "",
-        "genre_id": "",
-        "runtime": "in minutes",
-        "release_date": "year-md-dd"
+        "title": "chalet girl",
+        "genre_id": "3",
+        "runtime": "160",
+        "release_date": "2023-07-21"
       }
   auth: inherit
 
