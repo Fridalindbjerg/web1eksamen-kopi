@@ -1,6 +1,6 @@
 import "./App.css";
 import MovieList from "./components/test";
-import ReactHookForms from "./components/reactHookForms";
+import ReactHookForms from "./components/ReactHookForms";
 
 function App() {
   // return <MovieList />;
