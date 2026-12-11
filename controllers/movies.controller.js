@@ -1,22 +1,22 @@
 import * as moviesRepository from "../repositories/movies.repository.js";
 import * as moviesService from "../services/movies.service.js";
-import HTTPError from "../errorhandling/HTTPError.js";
 
-// Get all movies
+
+// Get all 
 export async function getAll(req, res) {
   const allMovies = await moviesRepository.getAll();
   console.log("all Movies:", allMovies);
   res.json(allMovies);
 }
 
-// Get a single movie
+// Get single
 export async function getById(req, res) {
   const id = req.params.id;
   const movie = await moviesService.getById(id);
   return res.status(200).json(movie);
 }
 
-// Create new movies
+// Create new movie
 export async function create(req, res) {
   const body = req.body;
   const newMovie = await moviesService.create(body);
