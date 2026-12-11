@@ -5,7 +5,7 @@ import moviesRouter from "./routers/movies.router.js";
 import rolesRouter from "./routers/roles.router.js";
 import genresRouter from "./routers/genres.router.js";
 import personsRouter from "./routers/persons.router.js";
-
+import cast_crewRouter from "./routers/cast_crew.router.js";
 
 const app = express();
 
@@ -21,6 +21,7 @@ app.use("/movies", moviesRouter);
 app.use("/persons", personsRouter);
 app.use("/genres", genresRouter);
 app.use("/roles", rolesRouter);
+app.use("/movies", cast_crewRouter);
 
 app.use(errorhandler);
 

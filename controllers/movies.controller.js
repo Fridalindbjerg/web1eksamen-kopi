@@ -28,7 +28,7 @@ export async function update(req, res) {
   const id = req.params.id;
   const body = req.body;
   const movie = await moviesService.update(id, body);
-  return res.status(200).json(movie);
+  res.status(200).json(movie);
 }
 
 // Delete existing movie
@@ -39,5 +39,5 @@ export async function remove(req, res) {
   const id = req.params.id;
   const deleted = await moviesService.remove(id);
 
-  return res.sendStatus(204);
+  res.sendStatus(204);
 }
