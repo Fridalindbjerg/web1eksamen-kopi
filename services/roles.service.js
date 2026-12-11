@@ -37,7 +37,7 @@ export async function remove(id) {
   const role = await rolesRepository.getById(id);
   if (!role) throw new HTTPError(404, "Role does not exist");
 
-  if (await castCrewRepository.isUsedInCastCrew(id)) {
+  if (await castCrewRepository.isRoleUsedInCastCrew(id)) {
     throw new HTTPError(409, "Role is used in cast_crew");
   }
 

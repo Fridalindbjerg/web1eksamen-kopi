@@ -2,18 +2,24 @@ import { pool } from "../db.js";
 
 //Get all persons
 export async function getAll() {
-  const result = await pool.query("SELECT * FROM persons");
+  const result = await pool.query("SELECT * FROM persons ORDER BY id");
   return result.rows;
 }
 
 //Get single person by ID
 export async function getById(id) {
-  const result = await pool.query("SELECT * FROM persons WHERE id =$1", [id]);
-
-  if (result.rowCount === 0) {
-    return null;
-  }
-  return result.rows[0];
+  const result = await pool.query(
+    `SELECT persons.*, movies.id AS movie_id, movies.title, roles.id AS role_id, roles.name AS role
+     FROM persons
+     LEFT JOIN cast_crew ON cast_crew.person_id = persons.id
+     LEFT JOIN movies ON movies.id = cast_crew.movie_id
+     LEFT JOIN roles ON roles.id = cast_crew.role_id
+     WHERE persons.id = $1
+     ORDER BY movies.release_date`,
+    [id]
+  );
+  if (result.rowCount === 0) return null;
+  return result.rows;
 }
 
 //Create new person
@@ -37,3 +43,4 @@ export async function update(id, person) {
   const updatedId = result.rows[0].id;
   return getById(updatedId);
 }
+
