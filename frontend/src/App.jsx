@@ -1,8 +1,8 @@
 import "./App.css";
-import MovieList from "./components/test";
+import { Outlet } from "react-router";
 
 function App() {
-  return <MovieList />;
+  return <Outlet />;
 }
 
 export default App;
