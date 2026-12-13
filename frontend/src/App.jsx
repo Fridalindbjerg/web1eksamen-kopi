@@ -1,10 +1,8 @@
 import "./App.css";
-import MovieList from "./components/test";
-import ReactHookForms from "./components/ReactHookForms";
+import { Outlet } from "react-router";
 
 function App() {
-  // return <MovieList />;
-  return <ReactHookForms />;
+  return <Outlet />;
 }
 
 export default App;
