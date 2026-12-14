@@ -10,7 +10,7 @@ export async function getAll() {
 export async function getById(id) {
   const result = await pool.query(
     /* SQL */
-    `SELECT persons.*, movies.id AS movie_id, movies.title, roles.id AS role_id, roles.name AS role
+    `SELECT persons.*, movies.id AS movie_id, movies.title, roles.id AS role_id, roles.name AS role, roles.image
      FROM persons
      LEFT JOIN cast_crew ON cast_crew.person_id = persons.id
      LEFT JOIN movies ON movies.id = cast_crew.movie_id
