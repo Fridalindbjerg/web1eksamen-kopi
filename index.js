@@ -25,6 +25,4 @@ app.use("/movies", cast_crewRouter);
 
 app.use(errorhandler);
 
-app.listen(port, () =>
-  console.log(`Server running on http://localhost:${port}`),
-);
+app.listen(port, () => console.log(`Server running on http://localhost:${port}`));

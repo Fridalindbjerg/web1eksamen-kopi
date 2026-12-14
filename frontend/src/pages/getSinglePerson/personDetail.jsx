@@ -31,7 +31,8 @@ export default function PersonDetail() {
   return (
     <main>
       <h1 className="text-3xl font-bold">{person.name}</h1>
-      <p >
+      <img src={person.image} alt={person.name} width="300" />
+      <p>
         {person.birth_date} · {person.nationality} · {person.gender}
       </p>
       {person.death_date && <p>Died: {person.death_date}</p>}
