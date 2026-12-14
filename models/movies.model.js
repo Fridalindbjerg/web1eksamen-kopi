@@ -4,6 +4,7 @@ export default class Movie {
   genre_id;
   runtime;
   release_date;
+  image;
   persons = [];
 
   constructor(rows) {
@@ -12,6 +13,7 @@ export default class Movie {
     this.genre_id = rows[0].genre_id;
     this.runtime = rows[0].runtime;
     this.release_date = rows[0].release_date;
+    this.image = rows[0].image;
     this.persons = rows
       .filter((row) => row.person_id !== null)
 
