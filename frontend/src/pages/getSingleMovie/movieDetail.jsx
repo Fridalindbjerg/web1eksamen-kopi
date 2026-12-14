@@ -36,6 +36,7 @@ export default function MovieDetail() {
     <main>
       <section>
         <h1 className="text-3xl font-bold">{movie.title}</h1>
+        <img src={movie.image} alt={movie.title} width="300" />
         <button>Edit</button>
 
         <p>

@@ -32,7 +32,10 @@ export default function MoviesList() {
       <ul>
         {movies.map((movie) => (
           <li key={movie.id}>
-            <NavLink to={`/movies/${movie.id}`}>{movie.title}</NavLink>
+            <NavLink to={`/movies/${movie.id}`}>
+              <img src={movie.image} alt={movie.title} width="150" />
+              <p>{movie.title}</p>
+            </NavLink>
           </li>
         ))}
       </ul>

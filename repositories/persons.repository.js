@@ -9,6 +9,7 @@ export async function getAll() {
 //Get single person by ID
 export async function getById(id) {
   const result = await pool.query(
+    /* SQL */
     `SELECT persons.*, movies.id AS movie_id, movies.title, roles.id AS role_id, roles.name AS role
      FROM persons
      LEFT JOIN cast_crew ON cast_crew.person_id = persons.id
@@ -24,13 +25,14 @@ export async function getById(id) {
 
 //Create new person
 export async function create(person) {
-  const result = await pool.query("INSERT INTO persons (name, birth_date, death_date, description, gender, nationality) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *", [
+  const result = await pool.query(/* SQL */ `INSERT INTO persons (name, birth_date, death_date, description, gender, nationality, image) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`, [
     person.name,
     person.birth_date,
     person.death_date,
     person.description,
     person.gender,
     person.nationality,
+    person.image,
   ]);
   if (result.rowCount === 0) return null;
   const updatedId = result.rows[0].id;
@@ -39,13 +41,14 @@ export async function create(person) {
 
 //Update existing person
 export async function update(id, person) {
-  const result = await pool.query("UPDATE persons SET name = $1, birth_date = $2, death_date = $3, description = $4, gender = $5, nationality = $6 WHERE id = $7 RETURNING id", [
+  const result = await pool.query(/* SQL */ `UPDATE persons SET name = $1, birth_date = $2, death_date = $3, description = $4, gender = $5, nationality = $6, image = $7 WHERE id = $8 RETURNING id`, [
     person.name,
     person.birth_date,
     person.death_date,
     person.description,
     person.gender,
     person.nationality,
+    person.image,
     id,
   ]);
   if (result.rowCount === 0) return null;
