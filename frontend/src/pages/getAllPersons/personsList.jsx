@@ -27,21 +27,22 @@ export default function PersonsList() {
   if (error) return <p>{error}</p>;
 
   return (
-    <main >
+    <main>
       <h1 className="text-3xl font-bold mb-6">All cast & crew</h1>
 
       <ul>
         {persons.map((person) => (
           <li key={person.id}>
-            <div/>
+            <div />
             <div>
               <NavLink className="hover:underline font-bold" to={`/persons/${person.id}`}>
-                {person.name}
+                <img src={person.image} alt={person.name} width="150" />
+                <p>{person.name}</p>
               </NavLink>
-              <p >
+              <p>
                 {person.birth_date} · {person.nationality} · {person.gender}
               </p>
-              <p >{person.description}</p>
+              <p>{person.description}</p>
             </div>
           </li>
         ))}

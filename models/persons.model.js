@@ -1,5 +1,4 @@
 export default class Person {
-  
   id;
   name;
   birth_date;
@@ -7,10 +6,11 @@ export default class Person {
   description;
   gender;
   nationality;
+  image;
   movies = [];
 
   constructor(rows) {
-      console.log("model kører")
+    console.log("model kører");
     this.id = rows[0].id;
     this.name = rows[0].name;
     this.birth_date = rows[0].birth_date;
@@ -18,6 +18,7 @@ export default class Person {
     this.description = rows[0].description;
     this.gender = rows[0].gender;
     this.nationality = rows[0].nationality;
+    this.image = rows[0].image;
     this.movies = rows
       .filter((row) => row.movie_id !== null)
 
