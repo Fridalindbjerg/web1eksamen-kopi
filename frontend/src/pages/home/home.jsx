@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import CardSection from "../../components/cardSection.jsx";
 import Card from "../../components/card.jsx";
-import ReactHookForm from "../../components/reactHookForms.jsx";
+import ReactHookForm from "../../components/formMovie.jsx";
 
 export default function Home() {
   const [movies, setMovies] = useState([]);

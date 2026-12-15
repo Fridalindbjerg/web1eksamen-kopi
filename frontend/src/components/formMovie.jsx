@@ -10,7 +10,7 @@ const schema = z.object({
   release_date: z.iso.date(),
 });
 
-export default function ReactHookForms({ movie, onSaved }) {
+export default function formMovie({ movie, onSaved }) {
   const [genres, setGenres] = useState([]);
   const url = movie
     ? `http://localhost:3000/movies/${movie.id}`
