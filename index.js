@@ -13,6 +13,9 @@ const port = 3000;
 
 app.use(express.json());
 
+// Til defaultbilleder
+app.use(express.static("public"));
+
 app.use(cors());
 
 app.get("/", (req, res) => res.send("Hello World"));
