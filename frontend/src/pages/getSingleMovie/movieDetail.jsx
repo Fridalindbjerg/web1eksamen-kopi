@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import { useParams, NavLink } from "react-router";
 import FormMovie from "../../components/formMovie";
 import AddCast from "../../components/addCast";
+import RemoveCast from "../../components/removeCast";
 
 export default function MovieDetail() {
   const { id } = useParams();
   const [movie, setMovie] = useState(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(""); // fejl ved hentning: hele siden kan ikke vises
   const [isEditing, setIsEditing] = useState(false);
 
   function handleSaved(savedMovie) {
@@ -14,30 +15,10 @@ export default function MovieDetail() {
     setIsEditing(false);
   }
 
-  async function handleDelete(person) {
-    try {
-      const response = await fetch(
-        `http://localhost:3000/movies/${movie.id}/persons/${person.person_id}/roles/${person.role_id}`,
-        {
-          method: "DELETE",
-        },
-      );
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message);
-      }
-      fetchMovie();
-    } catch (error) {
-      setError(error.message);
-    }
-  }
-
-  // FLYTTET: fetchMovie ligger nu direkte i komponenten, ikke inde i useEffect,
-  // så både useEffect og AddCast kan bruge den
+  // Ligger uden for useEffect, så useEffect, AddCast og RemoveCast osv. alle kan bruge den
   async function fetchMovie() {
     try {
       const response = await fetch(`http://localhost:3000/movies/${id}`);
-      // RETTET: tjek response.ok FØR body læses (før blev body læst to gange)
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(errorData.message);
@@ -50,7 +31,6 @@ export default function MovieDetail() {
     }
   }
 
-  // useEffect kalder den bare, når siden loader, eller når id ændrer sig
   useEffect(() => {
     fetchMovie();
   }, [id]);
@@ -59,84 +39,138 @@ export default function MovieDetail() {
   if (!movie) return <p>Loading...</p>;
 
   const year = movie.release_date?.slice(0, 4);
-  const director = movie.persons.find(
-    (p) => p.role?.toLowerCase() === "director",
-  );
-  const cast = movie.persons.filter(
-    (p) => p.role?.toLowerCase() !== "director",
-  );
+  const director = movie.persons.find((p) => p.role?.toLowerCase() === "director");
+  const actors = movie.persons.filter((p) => p.role?.toLowerCase() === "actor");
+
+  // Samme stil på alle Edit-knapper. De åbner alle den samme edit-modal
+  const editButton =
+    "shrink-0 font-mono text-xs uppercase tracking-wide border border-ink px-4 py-2 hover:bg-ink hover:text-white";
+  const editLink = "shrink-0 font-mono text-xs uppercase tracking-wide hover:underline";
 
   return (
-    <main>
+    <>
+
+    {/* ------------EDIT MOVIE WINDOW ------------------ */}
       {isEditing && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center">
-          <div className="bg-white p-6 rounded-lg">
-            <FormMovie movie={movie} onSaved={handleSaved} />
-            <AddCast movieId={movie.id} onAdded={fetchMovie} />
-            <button
-              className="flex justify-end"
-              onClick={() => setIsEditing(false)}
-            >
-              Cancel
-            </button>
+        <div className="fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-4 md:p-8">
+          <div className="bg-white w-full max-w-2xl max-h-full overflow-y-auto border border-ink">
+            {/* Top: titel og luk */}
+            <div className="sticky top-0 bg-white flex items-baseline justify-between gap-6 border-b border-ink px-6 py-4 font-mono text-xs uppercase tracking-wide">
+              <p>Edit: {movie.title}</p>
+              <button onClick={() => setIsEditing(false)} className="uppercase hover:underline">
+                Close ×
+              </button>
+            </div>
+
+            {/* 01 Details / formMovie */}
+            <section className="px-6 py-8 border-b border-ink/30">
+              <h2 className="font-mono text-xs uppercase tracking-wide mb-6">01 / Details</h2>
+              <FormMovie movie={movie} onSaved={handleSaved} />
+            </section>
+
+            {/* 02 Add / addCast */}
+            <section className="px-6 py-8 border-b border-ink/30">
+              <h2 className="font-mono text-xs uppercase tracking-wide mb-6">02 / Add cast &amp; crew</h2>
+              <AddCast movieId={movie.id} onAdded={fetchMovie} />
+            </section>
+
+            {/* 03 Remove: vælg i dropdown og tryk Remove / removeCast */}
+            <section className="px-6 py-8">
+              <h2 className="font-mono text-xs uppercase tracking-wide mb-6">03 / Remove cast &amp; crew</h2>
+              <RemoveCast movie={movie} onRemoved={fetchMovie} />
+            </section>
           </div>
         </div>
       )}
-      <section>
-        <h1 className="text-3xl font-bold">{movie.title}</h1>
-        <img src={movie.image} alt={movie.title} width="300" />
-        <button
-          onClick={() => setIsEditing(true)}
-          className="border border-green-500"
-        >
-          {isEditing ? "Cancel" : "Edit"}
-        </button>
-        <p>
-          {year} · {movie.runtime} min · {movie.genre}
-        </p>
 
-        {director && (
-          <p>
-            Film director:
-            <NavLink
-              to={`/persons/${director.person_id}`}
-              className="hover:underline font-bold"
-            >
-              {director.name}
-            </NavLink>
-          </p>
-        )}
+       {/* ------------EDIT MOVIE WINDOW SLUT ------------------ */}
 
-        {movie.description && <p>Description: {movie.description}</p>}
-      </section>
 
-      <section>
-        <h2>Top cast</h2>
-        <ul>
-          {cast.map((person) => (
-            <li key={`${person.person_id}-${person.role_id}`}>
-              <div className=" flex flex-row justify-between">
-                <NavLink
-                  to={`/persons/${person.person_id}`}
-                  className="hover:underline font-bold"
-                >
-                  {person.name}
-                </NavLink>
-                <div className="flex flex-low gap-1">
-                  <button
-                    onClick={() => handleDelete(person)}
-                    className="border border-green-500"
-                  >
-                    delete
-                  </button>
-                </div>
+        {/* ------------ FILM OVERVIEW------------------ */}
+
+      <div className="flex flex-col gap-16 md:gap-24">
+        {/* Sektion 1: film til venstre, top cast til højre */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-x-12 gap-y-16">
+          {/* Film: plakat og info. Fylder 2 af 3 kolonner */}
+          <section className="lg:col-span-2 flex flex-col sm:flex-row gap-8">
+            <div className="w-40 md:w-64 shrink-0 aspect-2/3 bg-mist overflow-hidden">
+              <img src={movie.image || "/default-movie.jpg"} alt={movie.title} className="w-full h-full object-cover grayscale" />
+            </div>
+
+            <div className="flex-1 min-w-0 flex flex-col gap-6">
+              <div className="flex items-start justify-between gap-6">
+                <h1 className="mb-0">{movie.title}</h1>
+                <button onClick={() => setIsEditing(true)} className={editButton}>
+                  Edit
+                </button>
               </div>
-              ({person.role})
-            </li>
-          ))}
-        </ul>
-        <button className="border border-red-500 ">Add cast +</button>
-      </section>
-    </main>
+
+              <p className="font-mono text-xs uppercase tracking-wide">
+                {year} · {movie.runtime} min · {movie.genre}
+              </p>
+
+              {director && (
+                <p className="font-mono text-xs uppercase tracking-wide">
+                  Film director:{" "}
+                  <NavLink to={`/persons/${director.person_id}`} className="hover:underline">
+                    {director.name}
+                  </NavLink>
+                </p>
+              )}
+
+              {movie.description && <p className="text-base leading-relaxed max-w-prose">{movie.description}</p>}
+            </div>
+          </section>
+
+          {/* ------------ FILM OVERVIEW SLUT------------------ */}
+
+          {/* Top cast: kun skuespillere, med billede. Maks 6 */}
+          <section className="flex flex-col gap-6">
+            <div className="flex items-baseline justify-between gap-6 border-b border-ink pb-4">
+              <h2 className="text-3xl mb-0">Top cast</h2>
+              <button onClick={() => setIsEditing(true)} className={editLink}>
+                Edit
+              </button>
+            </div>
+            <ul className="flex flex-col">
+              {actors.slice(0, 6).map((person) => (
+                <li key={`${person.person_id}-${person.role_id}`} className="border-b border-ink/30 py-3">
+                  <NavLink to={`/persons/${person.person_id}`} className="group flex items-center gap-4">
+                    <img
+                      src={person.image || "/default-person.jpg"}
+                      alt={person.name}
+                      className="w-12 h-12 rounded-full object-cover grayscale group-hover:grayscale-0 transition-all duration-200"
+                    />
+                    <span className="text-base group-hover:underline">{person.name}</span>
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        {/* Sektion 2: Cast & Crew, alle roller, kun til visning. Sletning ligger i Edit-modalen */}
+        <section className="flex flex-col gap-6">
+          <div className="flex items-baseline justify-between gap-6 border-b border-ink pb-4">
+            <h2 className="text-3xl mb-0">Cast &amp; Crew</h2>
+            <button onClick={() => setIsEditing(true)} className={editLink}>
+              Edit
+            </button>
+          </div>
+          <ul className="flex flex-col gap-2">
+            {movie.persons.map((person) => (
+              <li key={`${person.person_id}-${person.role_id}`}>
+                <p>
+                  <span className="font-mono text-xs uppercase tracking-wide">{person.role}:</span>{" "}
+                  <NavLink to={`/persons/${person.person_id}`} className="hover:underline">
+                    {person.name}
+                  </NavLink>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </>
   );
 }
