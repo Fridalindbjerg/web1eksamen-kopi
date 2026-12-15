@@ -22,7 +22,7 @@ export async function getAll() {
     LEFT JOIN cast_crew ON cast_crew.movie_id = movies.id
       AND cast_crew.role_id = (SELECT id FROM roles WHERE name = 'Director')
     LEFT JOIN persons ON persons.id = cast_crew.person_id
-    ORDER BY movies.id
+    ORDER BY movies.id 
   `);
   return result.rows;
 }

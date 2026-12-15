@@ -10,18 +10,26 @@ const schema = z.object({
   release_date: z.iso.date(),
 });
 
-export default function ReactHookForms() {
+export default function formMovie({ movie, onSaved }) {
   const [genres, setGenres] = useState([]);
+  const url = movie
+    ? `http://localhost:3000/movies/${movie.id}`
+    : "http://localhost:3000/movies";
+  const method = movie ? "PUT" : "POST";
   const {
     register,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
   } = useForm({
-    defaultValues: {
-      title: "",
-      runtime: "",
-    },
+    defaultValues: movie
+      ? {
+          title: movie.title,
+          genre_id: movie.genre_id,
+          runtime: movie.runtime,
+          release_date: movie.release_date,
+        }
+      : { title: "", genre_id: "", runtime: "", release_date: "" },
     resolver: zodResolver(schema),
   });
 
@@ -46,17 +54,17 @@ export default function ReactHookForms() {
   }, []);
 
   const onSubmit = async (data) => {
-    console.log(data);
     try {
-      const response = await fetch("http://localhost:3000/movies", {
-        method: "POST",
+      const response = await fetch(url, {
+        method: method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
+      const newMovie = await response.json();
+      console.log("VIRKER", newMovie);
+      onSaved(newMovie);
       if (!response.ok) {
-        const data = await response.json();
-
-        throw new Error(`${data.message}`);
+        throw new Error(`${newMovie.message}`);
       }
     } catch (error) {
       setError("root", { message: `${error.message}` });
@@ -65,7 +73,7 @@ export default function ReactHookForms() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      <h1>Add a Movie</h1>
+      <h4>{movie ? "Edit movie" : "Add a movie"}</h4>{" "}
       <input {...register("title")} type="text" placeholder="Title" />
       {errors.title && <p>{errors.title.message}</p>}
       <select {...register("genre_id")}>
