@@ -1,12 +1,18 @@
 import { useEffect, useState } from "react";
 import ListCard from "../../components/listCard.jsx";
 import Card from "../../components/card.jsx";
+import { NavLink } from "react-router";
+import FormMovie from "../../components/formMovie.jsx";
 
 export default function MoviesList() {
   const [movies, setMovies] = useState([]);
   const [error, setError] = useState("");
   const [view, setView] = useState("list"); // "list" eller "grid"
   const [search, setSearch] = useState("");
+
+  function handleMovieAdded(newMovie) {
+    setMovies([newMovie, ...movies]);
+  }
 
   useEffect(() => {
     async function fetchMovies() {
