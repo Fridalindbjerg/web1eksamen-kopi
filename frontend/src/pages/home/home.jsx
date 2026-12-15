@@ -52,7 +52,7 @@ export default function Home() {
             key={movie.id}
             to={`/movies/${movie.id}`}
             image={movie.image}
-            fallback="/default-movie.jpg"
+            fallback="../default-movie.jpg"
             title={movie.title}
             subtitle={movie.release_date?.slice(0, 4)}
             tag={movie.genre}
