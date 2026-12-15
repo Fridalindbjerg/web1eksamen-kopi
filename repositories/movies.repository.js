@@ -14,7 +14,7 @@ import MovieModel from "../models/movies.model.js";
 export async function getAll() {
   const result = await pool.query(/* SQL */ `
 
-     SELECT movies.id, movies.title, movies.runtime, movies.release_date, movies.image,
+     SELECT movies.id, movies.title, movies.runtime, movies.release_date, movies.image, movies.description,
       genres.name AS genre,
       persons.name AS director
     FROM movies
@@ -32,7 +32,7 @@ export async function getById(id) {
   const result = await pool.query(
     /* SQL */
     `
-    SELECT movies.id, movies.title, movies.runtime, movies.release_date, movies.image, persons.id as person_id, 
+    SELECT movies.id, movies.title, movies.runtime, movies.release_date, movies.image, movies.description, persons.id as person_id, 
     genres.id AS genre_id,roles.id AS role_id,
     genres.name AS genre, persons.name as name, roles.name as role 
     FROM movies
@@ -53,16 +53,8 @@ export async function getById(id) {
 
 //Create new movie
 export async function create(movie) {
-  const result = await pool.query(
-    /* SQL */ `INSERT INTO movies (title, genre_id, runtime, release_date, image) VALUES ($1, $2, $3, $4, $5) RETURNING * `,
-    [
-      movie.title,
-      movie.genre_id,
-      movie.runtime,
-      movie.release_date,
-      movie.image,
-    ],
-  );
+  const result = await pool.query(/* SQL */ `INSERT INTO movies (title, genre_id, runtime, release_date, image, description) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+[movie.title, movie.genre_id, movie.runtime, movie.release_date, movie.image, movie.description]);
   if (result.rowCount === 0) return null;
   const updatedId = result.rows[0].id;
   return getById(updatedId);
@@ -70,17 +62,8 @@ export async function create(movie) {
 
 //Update existing movie
 export async function update(id, movie) {
-  const result = await pool.query(
-    /* SQL */ `UPDATE movies SET title = $1, genre_id = $2, runtime = $3, release_date = $4, image = $5 WHERE id = $6 RETURNING id`,
-    [
-      movie.title,
-      movie.genre_id,
-      movie.runtime,
-      movie.release_date,
-      movie.image,
-      id,
-    ],
-  );
+  const result = await pool.query(/* SQL */ `UPDATE movies SET title = $1, genre_id = $2, runtime = $3, release_date = $4, image = $5, description = $6 WHERE id = $7 RETURNING id`,
+[movie.title, movie.genre_id, movie.runtime, movie.release_date, movie.image, movie.description, id]);
   if (result.rowCount === 0) return null;
   const updatedId = result.rows[0].id;
   return getById(updatedId);

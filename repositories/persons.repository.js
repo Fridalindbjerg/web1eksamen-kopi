@@ -2,15 +2,16 @@ import { pool } from "../db.js";
 
 //Get all persons
 export async function getAll() {
-  const result = await pool.query("SELECT * FROM persons ORDER BY id");
+  const result = await pool.query("SELECT *,  EXTRACT(YEAR FROM age(COALESCE(death_date, CURRENT_DATE), birth_date))::int AS age FROM persons ORDER BY id");
   return result.rows;
 }
 
 //Get single person by ID
 export async function getById(id) {
+  // extract udregner alderen på personen. Hvis personen er død, udregnes der til dødsdatoen. ::indt konverterer resultatet til et heltal.
   const result = await pool.query(
     /* SQL */
-    `SELECT persons.*, movies.id AS movie_id, movies.title, roles.id AS role_id, roles.name AS role
+    `SELECT persons.*,  EXTRACT(YEAR FROM age(COALESCE(death_date, CURRENT_DATE), birth_date))::int AS age, movies.id AS movie_id, movies.title, roles.id AS role_id, roles.name AS role
      FROM persons
      LEFT JOIN cast_crew ON cast_crew.person_id = persons.id
      LEFT JOIN movies ON movies.id = cast_crew.movie_id
@@ -25,6 +26,8 @@ export async function getById(id) {
 
 //Create new person
 export async function create(person) {
+    // extract udregner alderen på personen. Hvis personen er død, udregnes der til dødsdatoen. ::indt konverterer resultatet til et heltal.
+
   const result = await pool.query(/* SQL */ `INSERT INTO persons (name, birth_date, death_date, description, gender, nationality, image) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`, [
     person.name,
     person.birth_date,
