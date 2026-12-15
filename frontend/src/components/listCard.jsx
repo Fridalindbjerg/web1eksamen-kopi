@@ -14,7 +14,8 @@ export default function ListCard({ to, image, fallback, title, details, descript
       </div>
 
       <div className="flex flex-col gap-3">
-        <h2 className="text-xl mb-0">{title}</h2>
+        {/* <h2 className="text-xl mb-0">{title}</h2> */}
+        <h2 className="text-xl mb-0 tracking-normal group-hover:tracking-wide transition-all duration-200">{title}</h2>
 
         <ul className="flex flex-wrap gap-x-6 gap-y-1 font-mono text-xs uppercase text-ink/60">
           {details.map((detail) => (
