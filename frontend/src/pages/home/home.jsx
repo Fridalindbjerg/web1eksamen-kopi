@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import CardSection from "../../components/cardSection.jsx";
 import Card from "../../components/card.jsx";
+import ReactHookForm from "../../components/formMovie.jsx";
 
 export default function Home() {
   const [movies, setMovies] = useState([]);
@@ -19,7 +20,10 @@ export default function Home() {
         setMovies(data);
       } catch (error) {
         setError("Could not fetch movies.");
-        console.error("An error occurred while fetching movies:", error.message);
+        console.error(
+          "An error occurred while fetching movies:",
+          error.message,
+        );
       }
     }
 
@@ -34,7 +38,10 @@ export default function Home() {
         setPersons(data);
       } catch (error) {
         setError("Could not fetch cast & crew.");
-        console.error("An error occurred while fetching persons:", error.message);
+        console.error(
+          "An error occurred while fetching persons:",
+          error.message,
+        );
       }
     }
 
@@ -46,7 +53,11 @@ export default function Home() {
 
   return (
     <>
-      <CardSection title="All movies" totalItems={movies.length} seeAll="/movies">
+      <CardSection
+        title="All movies"
+        totalItems={movies.length}
+        seeAll="/movies"
+      >
         {movies.slice(0, 6).map((movie) => (
           <Card
             key={movie.id}
@@ -60,7 +71,11 @@ export default function Home() {
         ))}
       </CardSection>
 
-      <CardSection title="All cast & crew" totalItems={persons.length} seeAll="/persons">
+      <CardSection
+        title="All cast & crew"
+        totalItems={persons.length}
+        seeAll="/persons"
+      >
         {persons.slice(0, 6).map((person) => (
           <Card
             key={person.id}

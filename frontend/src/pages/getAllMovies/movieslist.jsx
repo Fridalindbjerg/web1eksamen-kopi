@@ -1,9 +1,14 @@
 import { useEffect, useState } from "react";
 import { NavLink } from "react-router";
+import FormMovie from "../../components/formMovie.jsx";
 
 export default function MoviesList() {
   const [movies, setMovies] = useState([]);
   const [error, setError] = useState("");
+
+  function handleMovieAdded(newMovie) {
+    setMovies([newMovie, ...movies]);
+  }
 
   useEffect(() => {
     async function fetchMovies() {
@@ -28,6 +33,9 @@ export default function MoviesList() {
 
   return (
     <>
+      <div className="border border-red-500 rounded-lg p-4 mb-8">
+        <FormMovie onSaved={handleMovieAdded} />
+      </div>
       <h1 className="text-3xl font-bold mb-4">All movies</h1>
       <ul>
         {movies.map((movie) => (
