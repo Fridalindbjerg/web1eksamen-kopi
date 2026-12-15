@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, NavLink } from "react-router";
 import FormMovie from "../../components/formMovie";
+import AddCast from "../../components/addCast";
 
 export default function MovieDetail() {
   const { id } = useParams();
@@ -25,34 +26,32 @@ export default function MovieDetail() {
         const errorData = await response.json();
         throw new Error(errorData.message);
       }
-      setMovie({
-        ...movie,
-        persons: movie.persons.filter(
-          (p) =>
-            !(p.person_id === person.person_id && p.role_id === person.role_id),
-        ),
-      });
+      fetchMovie();
     } catch (error) {
       setError(error.message);
     }
   }
 
-  useEffect(() => {
-    async function fetchMovie() {
-      try {
-        const response = await fetch(`http://localhost:3000/movies/${id}`);
-        const data = await response.json();
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData.message);
-        }
-        setMovie(data);
-      } catch (error) {
-        setError("Could not fetch movie.");
-        console.error("Error occurred while fetching movie:", error.message);
+  // FLYTTET: fetchMovie ligger nu direkte i komponenten, ikke inde i useEffect,
+  // så både useEffect og AddCast kan bruge den
+  async function fetchMovie() {
+    try {
+      const response = await fetch(`http://localhost:3000/movies/${id}`);
+      // RETTET: tjek response.ok FØR body læses (før blev body læst to gange)
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message);
       }
+      const data = await response.json();
+      setMovie(data);
+    } catch (error) {
+      setError("Could not fetch movie.");
+      console.error("Error occurred while fetching movie:", error.message);
     }
+  }
 
+  // useEffect kalder den bare, når siden loader, eller når id ændrer sig
+  useEffect(() => {
     fetchMovie();
   }, [id]);
 
@@ -73,6 +72,7 @@ export default function MovieDetail() {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center">
           <div className="bg-white p-6 rounded-lg">
             <FormMovie movie={movie} onSaved={handleSaved} />
+            <AddCast movieId={movie.id} onAdded={fetchMovie} />
             <button
               className="flex justify-end"
               onClick={() => setIsEditing(false)}
@@ -112,7 +112,6 @@ export default function MovieDetail() {
 
       <section>
         <h2>Top cast</h2>
-
         <ul>
           {cast.map((person) => (
             <li key={`${person.person_id}-${person.role_id}`}>
