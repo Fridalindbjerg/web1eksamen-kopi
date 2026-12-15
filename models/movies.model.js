@@ -5,6 +5,7 @@ export default class Movie {
   runtime;
   release_date;
   image;
+  description;
   persons = [];
 
   constructor(rows) {
@@ -14,6 +15,7 @@ export default class Movie {
     this.runtime = rows[0].runtime;
     this.release_date = rows[0].release_date;
     this.image = rows[0].image;
+    this.description = rows[0].description;
     this.persons = rows
       .filter((row) => row.person_id !== null)
 
@@ -24,7 +26,6 @@ export default class Movie {
         role: row.role,
       }));
 
-    // 1) filmens egne felter fra rows[0]
-    // 2) persons fra rows.map(...)
+   
   }
 }

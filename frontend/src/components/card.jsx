@@ -11,18 +11,22 @@ export default function Card({ to, image, fallback, title, subtitle, tag }) {
         />
       </div>
 
+   
+
       <div className="flex flex-col gap-1">
-        <p className="text-sm font-medium leading-tight">{title}</p>
-        {/* conditional rendering of subtitle og tag. dvs at de kun vises hvis de findes */}
-        {subtitle && (
-          <p className="font-mono text-xs uppercase text-ink/60">{subtitle}</p>
-        )}
-        {tag && (
-          <span className="self-start border border-ink px-2 py-0.5 font-mono text-2xs uppercase">
-            {tag}
-          </span>
-        )}
-      </div>
+  <div className="flex items-start justify-between gap-2">
+      {/* conditional rendering of subtitle og tag. dvs at de kun vises hvis de findes */}
+    <p className="text-sm font-medium leading-tight">{title}</p>
+    {tag && (
+      <span className="shrink-0 border border-ink px-2 py-0.5 font-mono text-2xs uppercase">
+        {tag}
+      </span>
+    )}
+  </div>
+  {subtitle && (
+    <p className="font-mono text-xs uppercase text-ink/60">{subtitle}</p>
+  )}
+</div>
     </Link>
   );
 }
