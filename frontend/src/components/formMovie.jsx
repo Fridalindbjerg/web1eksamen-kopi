@@ -62,10 +62,10 @@ export default function formMovie({ movie, onSaved }) {
       });
       const newMovie = await response.json();
       console.log("VIRKER", newMovie);
-      onSaved(newMovie);
       if (!response.ok) {
         throw new Error(`${newMovie.message}`);
       }
+      onSaved(newMovie);
     } catch (error) {
       setError("root", { message: `${error.message}` });
     }

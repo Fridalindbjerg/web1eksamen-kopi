@@ -18,7 +18,7 @@ export default function MoviesList() {
 
   function handleMovieAdded(newMovie) {
     // setMovies([newMovie, ...movies]);
-    //udkommenteret, fordi man alligevel ikke ser det
+    //udkommenteret, fordi man alligevel ikke ser det, fordi vi navigere nedenunder
     navigate(`/movies/${newMovie.id}`);
   }
 
