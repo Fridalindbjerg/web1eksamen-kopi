@@ -1,64 +1,22 @@
-// import { useEffect, useState } from "react";
-// import { NavLink } from "react-router";
-
-// export default function PersonsList() {
-//   const [persons, setPersons] = useState([]);
-//   const [error, setError] = useState("");
-
-//   useEffect(() => {
-//     async function fetchPersons() {
-//       try {
-//         const response = await fetch("http://localhost:3000/persons");
-//         if (!response.ok) {
-//           const errorData = await response.json();
-//           throw new Error(errorData.message);
-//         }
-//         const data = await response.json();
-//         setPersons(data);
-//       } catch (error) {
-//         setError("Could not fetch persons.");
-//         console.error("Error occurred while fetching persons:", error.message);
-//       }
-//     }
-
-//     fetchPersons();
-//   }, []);
-
-//   if (error) return <p>{error}</p>;
-
-//   return (
-//     <main>
-//       <h1 className="text-3xl font-bold mb-6">All cast & crew</h1>
-
-//       <ul>
-//         {persons.map((person) => (
-//           <li key={person.id}>
-//             <div />
-//             <div>
-//               <NavLink className="hover:underline font-bold" to={`/persons/${person.id}`}>
-//                 <img src={person.image} alt={person.name} width="150" />
-//                 <p>{person.name}</p>
-//               </NavLink>
-//               <p>
-//                 {person.birth_date} · {person.nationality} · {person.gender}
-//               </p>
-//               <p>{person.description}</p>
-//             </div>
-//           </li>
-//         ))}
-//       </ul>
-//     </main>
-//   );
-// }
 
 import { useEffect, useState } from "react";
 import ListCard from "../../components/listCard.jsx";
 import Card from "../../components/card.jsx";
 import FormPerson from "../../components/formPerson.jsx";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 
 export default function PersonsList() {
   const navigate = useNavigate();
+
+  // Læser ?role=... fra URL'en (fx /persons?role=actor). Er der ingen, er role null
+  const [searchParams] = useSearchParams();
+  const role = searchParams.get("role");
+
+  // Overskrift afhængig af rollen
+  let heading = "All cast & crew";
+  if (role === "actor") heading = "All actors";
+  if (role === "director") heading = "All directors";
+  if (role === "crew") heading = "All crew";
 
   const [persons, setPersons] = useState([]);
   const [error, setError] = useState("");
@@ -73,7 +31,11 @@ export default function PersonsList() {
   useEffect(() => {
     async function fetchPersons() {
       try {
-        const response = await fetch("http://localhost:3000/persons");
+        // Med en rolle hentes kun de personer, ellers hentes alle
+        const url = role
+          ? `http://localhost:3000/persons?role=${role}`
+          : "http://localhost:3000/persons";
+        const response = await fetch(url);
         if (!response.ok) {
           const errorData = await response.json();
           throw new Error(errorData.message);
@@ -87,7 +49,8 @@ export default function PersonsList() {
     }
 
     fetchPersons();
-  }, []);
+    // role i dependency array, så siden henter igen når URL'en skifter rolle
+  }, [role]);
 
   if (error) return <p>{error}</p>;
 
@@ -101,7 +64,7 @@ export default function PersonsList() {
     <div className="flex flex-col gap-16">
       {/* Overskrift + værktøjslinje i 2 kolonner */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-6 items-end">
-        <h1 className="mb-0">All cast &amp; crew</h1>
+        <h1 className="mb-0">{heading}</h1>
 
         <div className="flex flex-wrap items-baseline justify-between gap-6 font-mono text-xs uppercase">
           <div className="flex w-full sm:w-auto items-baseline gap-8">

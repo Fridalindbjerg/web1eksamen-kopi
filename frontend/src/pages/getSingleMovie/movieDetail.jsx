@@ -41,11 +41,14 @@ export default function MovieDetail() {
   const year = movie.release_date?.slice(0, 4);
   const director = movie.persons.find((p) => p.role?.toLowerCase() === "director");
   const actors = movie.persons.filter((p) => p.role?.toLowerCase() === "actor");
+ const crew = movie.persons.filter((p) => p.role?.toLowerCase() !== "actor");
 
   // OBS ÆNDR DETTE
   const editButton =
     "shrink-0 font-mono text-xs uppercase tracking-wide border border-ink px-4 py-2 hover:bg-ink hover:text-white";
   const editLink = "shrink-0 font-mono text-xs uppercase tracking-wide hover:underline";
+
+
 
   return (
     <>
@@ -139,7 +142,7 @@ export default function MovieDetail() {
                     <img
                       src={person.image || "/default-person.jpg"}
                       alt={person.name}
-                      className="w-12 h-12 rounded-full object-cover grayscale group-hover:grayscale-0 transition-all duration-200"
+                      className="w-12 h-12 rounded-full object-cover"
                     />
                     <span className="text-base group-hover:underline">{person.name}</span>
                   </NavLink>
@@ -149,7 +152,7 @@ export default function MovieDetail() {
           </section>
         </div>
 
-        {/* Sektion 2: Cast & Crew, alle roller, kun til visning. Sletning ligger i Edit-modalen */}
+                {/* Sektion 2: Cast & Crew delt i to lister. Kun til visning. Sletning ligger i Edit-modalen */}
         <section className="flex flex-col gap-6">
           <div className="flex items-baseline justify-between gap-6 border-b border-ink pb-4">
             <h2 className="text-3xl mb-0">Cast &amp; Crew</h2>
@@ -157,18 +160,43 @@ export default function MovieDetail() {
               Edit
             </button>
           </div>
-          <ul className="flex flex-col gap-2">
-            {movie.persons.map((person) => (
-              <li key={`${person.person_id}-${person.role_id}`}>
-                <p>
-                  <span className="font-mono text-xs uppercase">{person.role}:</span>{" "}
-                  <NavLink to={`/persons/${person.person_id}`} className="hover:underline">
-                    {person.name}
-                  </NavLink>
-                </p>
-              </li>
-            ))}
-          </ul>
+
+<div className="grid grid-cols-1 md:grid-cols-3 gap-x-12 gap-y-10">
+           {/* Cast: kun skuespillere, med rundt billede som i Top cast */}
+<div className="flex flex-col gap-2">
+  <h3 className="font-mono text-xs uppercase tracking-wide">Cast</h3>
+  <ul className="flex flex-col">
+    {actors.map((person) => (
+      <li key={`${person.person_id}-${person.role_id}`} className="py-2">
+        <NavLink to={`/persons/${person.person_id}`} className="group flex items-center gap-4">
+          <img
+            src={person.image || "/default-person.jpg"}
+            alt={person.name}
+            className="w-10 h-10 rounded-full object-cover"
+          />
+          <span className="text-base group-hover:underline">{person.name}</span>
+        </NavLink>
+      </li>
+    ))}
+  </ul>
+</div>
+
+
+            {/* Crew: alle andre roller, med rollen foran navnet */}
+            <div className="md:col-span-2 flex flex-col gap-2">
+              <h3 className="font-mono text-xs uppercase tracking-wide">Crew</h3>
+              <ul className="sm:columns-2 gap-x-12 space-y-2">
+                {crew.map((person) => (
+                  <li key={`${person.person_id}-${person.role_id}`}>
+                    <span className="text-xs uppercase text-ink/60">{person.role}:</span>{" "}
+                    <NavLink to={`/persons/${person.person_id}`} className="hover:underline">
+                      {person.name}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </section>
       </div>
     </>

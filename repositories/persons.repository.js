@@ -24,6 +24,37 @@ export async function getById(id) {
   return result.rows;
 }
 
+//til filtrering af personer baseret på deres rolle BRUGES FEKS PÅ FORSIDEN I "ALL ACTORS" OG ALL DIRECTORS SECTIONER
+//Get persons with a specific role (fx "actor" eller "director")
+export async function getByRole(role) {
+  // DISTINCT fordi en person kan have samme rolle i flere film og ellers ville komme med flere gange
+  const result = await pool.query(
+    /* SQL */
+    `SELECT DISTINCT persons.*, EXTRACT(YEAR FROM age(COALESCE(death_date, CURRENT_DATE), birth_date))::int AS age
+     FROM persons
+     JOIN cast_crew ON cast_crew.person_id = persons.id
+     JOIN roles ON roles.id = cast_crew.role_id
+     WHERE roles.name = $1
+     ORDER BY persons.id`,
+    [role],
+  );
+  return result.rows;
+}
+
+//Get all crew (alle der ikke er actor eller director)
+export async function getCrew() {
+  const result = await pool.query(
+    /* SQL */
+    `SELECT DISTINCT persons.*, EXTRACT(YEAR FROM age(COALESCE(death_date, CURRENT_DATE), birth_date))::int AS age
+     FROM persons
+     JOIN cast_crew ON cast_crew.person_id = persons.id
+     JOIN roles ON roles.id = cast_crew.role_id
+     WHERE roles.name NOT IN ('actor', 'director')
+     ORDER BY persons.id`,
+  );
+  return result.rows;
+}
+
 //Create new person
 export async function create(person) {
     // extract udregner alderen på personen. Hvis personen er død, udregnes der til dødsdatoen. ::indt konverterer resultatet til et heltal.
