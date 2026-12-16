@@ -42,7 +42,7 @@ export default function MovieDetail() {
   const director = movie.persons.find((p) => p.role?.toLowerCase() === "director");
   const actors = movie.persons.filter((p) => p.role?.toLowerCase() === "actor");
 
-  // Samme stil på alle Edit-knapper. De åbner alle den samme edit-modal
+  // OBS ÆNDR DETTE
   const editButton =
     "shrink-0 font-mono text-xs uppercase tracking-wide border border-ink px-4 py-2 hover:bg-ink hover:text-white";
   const editLink = "shrink-0 font-mono text-xs uppercase tracking-wide hover:underline";
@@ -93,8 +93,8 @@ export default function MovieDetail() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-x-12 gap-y-16">
           {/* Film: plakat og info. Fylder 2 af 3 kolonner */}
           <section className="lg:col-span-2 flex flex-col sm:flex-row gap-8">
-            <div className="w-40 md:w-64 shrink-0 aspect-2/3 bg-mist overflow-hidden">
-              <img src={movie.image || "/default-movie.jpg"} alt={movie.title} className="w-full h-full object-cover grayscale" />
+           <div className="w-40 md:w-64 shrink-0 self-start aspect-2/3 bg-mist overflow-hidden">
+              <img src={movie.image || "/default-movie.jpg"} alt={movie.title} className="w-full h-full object-cover" />
             </div>
 
             <div className="flex-1 min-w-0 flex flex-col gap-6">
@@ -124,7 +124,7 @@ export default function MovieDetail() {
 
           {/* ------------ FILM OVERVIEW SLUT------------------ */}
 
-          {/* Top cast: kun skuespillere, med billede. Maks 6 */}
+          {/* Top cast: kun skuespillere, med billede. Maks 6 pers */}
           <section className="flex flex-col gap-6">
             <div className="flex items-baseline justify-between gap-6 border-b border-ink pb-4">
               <h2 className="text-3xl mb-0">Top cast</h2>
@@ -134,7 +134,7 @@ export default function MovieDetail() {
             </div>
             <ul className="flex flex-col">
               {actors.slice(0, 6).map((person) => (
-                <li key={`${person.person_id}-${person.role_id}`} className="border-b border-ink/30 py-3">
+                <li key={`${person.person_id}-${person.role_id}`} className=" py-3">
                   <NavLink to={`/persons/${person.person_id}`} className="group flex items-center gap-4">
                     <img
                       src={person.image || "/default-person.jpg"}
@@ -161,7 +161,7 @@ export default function MovieDetail() {
             {movie.persons.map((person) => (
               <li key={`${person.person_id}-${person.role_id}`}>
                 <p>
-                  <span className="font-mono text-xs uppercase tracking-wide">{person.role}:</span>{" "}
+                  <span className="font-mono text-xs uppercase">{person.role}:</span>{" "}
                   <NavLink to={`/persons/${person.person_id}`} className="hover:underline">
                     {person.name}
                   </NavLink>

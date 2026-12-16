@@ -9,5 +9,6 @@ export const MovieDto = z.object({
   runtime: z.number().int().positive(),
   release_date: z.iso.date(),
   image: z.url().default(DEFAULT_MOVIE_IMAGE),
-  description: z.string().optional(),
+  description: z.string().nullish(),
+image: z.string().nullish(),
 });
