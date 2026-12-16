@@ -13,17 +13,25 @@ export async function getById(id) {
   return new MovieModel(movie);
 }
 
-//Get single movie by ID
+// Validation function
 // Tjekker alle forretningsregler for en film.
 // async, fordi genre-tjekket spørger databasen.
-async function validateMovie(movieData) {
+async function validateMovie(movieData, id) {
+  // tjekker udgivelsesdato
   if (new Date(movieData.release_date) > new Date()) {
     throw new HTTPError(400, "Release date cannot be in the future");
   }
 
+  // tjekker at genren findes
   const genre = await genresRepository.getById(movieData.genre_id);
   if (!genre) {
     throw new HTTPError(404, "Genre not found");
+  }
+
+  // Tjekker om film med samme værdier allerede findes
+  const duplicate = await moviesRepository.findDuplicate(movieData, id);
+  if (duplicate) {
+    throw new HTTPError(409, "A movie with exactly the same data already exists", "Change at least one field");
   }
 }
 
@@ -42,9 +50,10 @@ export async function create(body) {
 
 // Update existing movie
 export async function update(id, body) {
+  await getById(id); // tjekker om id findes
   const newMovieData = MovieDto.parse(body);
 
-  await validateMovie(newMovieData);
+  await validateMovie(newMovieData, id);
 
   const movie = await moviesRepository.update(id, newMovieData);
 
