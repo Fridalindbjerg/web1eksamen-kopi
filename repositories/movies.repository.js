@@ -20,7 +20,7 @@ export async function getAll() {
     FROM movies
     JOIN genres ON genres.id = movies.genre_id
     LEFT JOIN cast_crew ON cast_crew.movie_id = movies.id
-      AND cast_crew.role_id = (SELECT id FROM roles WHERE name = 'Director')
+      AND cast_crew.role_id = (SELECT id FROM roles WHERE name = 'director')
     LEFT JOIN persons ON persons.id = cast_crew.person_id
     ORDER BY movies.id 
   `);
@@ -32,14 +32,15 @@ export async function getById(id) {
   const result = await pool.query(
     /* SQL */
     `
-    SELECT movies.id, movies.title, movies.runtime, movies.release_date, movies.image, movies.description, persons.id as person_id, 
-    genres.id AS genre_id,roles.id AS role_id,
-    genres.name AS genre, persons.name as name, roles.name as role 
+       SELECT movies.id, movies.title, movies.runtime, movies.release_date, movies.image, movies.description,
+    persons.id AS person_id, persons.name AS name, persons.image AS person_image,
+    genres.id AS genre_id, genres.name AS genre,
+    roles.id AS role_id, roles.name AS role
     FROM movies
-    LEFT JOIN cast_crew on movies.id = cast_crew.movie_id
+    LEFT JOIN cast_crew ON movies.id = cast_crew.movie_id
     JOIN genres ON movies.genre_id = genres.id
-    LEFT JOIN persons ON persons.id = cast_crew.person_id  
-    LEFT JOIN roles ON roles.id = cast_crew.role_id  
+    LEFT JOIN persons ON persons.id = cast_crew.person_id
+    LEFT JOIN roles ON roles.id = cast_crew.role_id
     WHERE movies.id = $1
     ORDER BY roles.id, persons.name
 

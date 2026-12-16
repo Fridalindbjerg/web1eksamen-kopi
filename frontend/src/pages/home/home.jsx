@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import CardSection from "../../components/cardSection.jsx";
 import Card from "../../components/card.jsx";
 import ReactHookForm from "../../components/formMovie.jsx";
 
 export default function Home() {
   const [movies, setMovies] = useState([]);
-  const [persons, setPersons] = useState([]);
+  const [actors, setActors] = useState([]);
+  const [directors, setDirectors] = useState([]);
+  const [crew, setCrew] = useState([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -20,16 +23,15 @@ export default function Home() {
         setMovies(data);
       } catch (error) {
         setError("Could not fetch movies.");
-        console.error(
-          "An error occurred while fetching movies:",
-          error.message,
-        );
+        console.error("An error occurred while fetching movies:", error.message);
       }
     }
 
-    async function fetchPersons() {
+    // Henter personer med en bestemt rolle ("actor", "director" eller "crew")
+    // og gemmer dem med den set-funktion, vi giver med
+    async function fetchPersonsByRole(role, setPersons) {
       try {
-        const response = await fetch("http://localhost:3000/persons");
+        const response = await fetch(`http://localhost:3000/persons?role=${role}`);
         if (!response.ok) {
           const errorData = await response.json();
           throw new Error(errorData.message);
@@ -37,33 +39,28 @@ export default function Home() {
         const data = await response.json();
         setPersons(data);
       } catch (error) {
-        setError("Could not fetch cast & crew.");
-        console.error(
-          "An error occurred while fetching persons:",
-          error.message,
-        );
+        setError(`Could not fetch ${role}.`);
+        console.error(`An error occurred while fetching ${role}:`, error.message);
       }
     }
 
     fetchMovies();
-    fetchPersons();
+    fetchPersonsByRole("actor", setActors);
+    fetchPersonsByRole("director", setDirectors);
+    fetchPersonsByRole("crew", setCrew);
   }, []);
 
   if (error) return <p>{error}</p>;
 
   return (
     <>
-      <CardSection
-        title="All movies"
-        totalItems={movies.length}
-        seeAll="/movies"
-      >
+      <CardSection title="All movies" totalItems={movies.length} seeAll="/movies">
         {movies.slice(0, 6).map((movie) => (
           <Card
             key={movie.id}
             to={`/movies/${movie.id}`}
             image={movie.image}
-            fallback="../default-movie.jpg"
+            fallback="/default-movie.jpg"
             title={movie.title}
             subtitle={movie.release_date?.slice(0, 4)}
             tag={movie.genre}
@@ -71,20 +68,70 @@ export default function Home() {
         ))}
       </CardSection>
 
+      {/* Actors*/}
       <CardSection
-        title="All cast & crew"
-        totalItems={persons.length}
-        seeAll="/persons"
+        title="All actors"
+        totalItems={actors.length}
+        seeAll="/persons?role=actor"
+        grid="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-8 gap-x-4 gap-y-8"
       >
-        {persons.slice(0, 6).map((person) => (
+        {actors.slice(0, 8).map((person) => (
           <Card
             key={person.id}
             to={`/persons/${person.id}`}
             image={person.image}
             fallback="/default-person.jpg"
             title={person.name}
-            subtitle={person.nationality}
+            subtitle={`${person.nationality}`}
+            aspect="aspect-square rounded-full mb-2"
           />
+        ))}
+      </CardSection>
+
+      {/* Directors */}
+      <CardSection
+        title="All directors"
+        totalItems={directors.length}
+        seeAll="/persons?role=director"
+        grid="flex flex-col"
+      >
+        {directors.slice(0, 6).map((person, index) => (
+          <Link
+            key={person.id}
+            to={`/persons/${person.id}`}
+            className="group flex items-baseline gap-6 border-b border-ink/20 py-4"
+          >
+            <span className="font-mono text-xs text-ink/60">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <span className="text-3xl uppercase tracking-normal group-hover:tracking-wide transition-all duration-200">
+              {person.name}
+            </span>
+            <span className="ml-auto font-mono text-xs uppercase text-ink/60">
+              {person.nationality}
+            </span>
+          </Link>
+        ))}
+      </CardSection>
+
+      {/* Crew: (alle andre roller osv)*/}
+      <CardSection
+        title="All crew"
+        totalItems={crew.length}
+        seeAll="/persons?role=crew"
+        grid="grid grid-cols sm:grid-cols-2 lg:grid-cols-4 gap-x-4"
+      >
+        {crew.slice(0, 16).map((person) => (
+          <Link
+            key={person.id}
+            to={`/persons/${person.id}`}
+            className="flex justify-between border-b border-ink/20 py-2 text-sm hover:underline"
+          >
+            <span>{person.name}</span>
+            <span className="font-mono text-xs uppercase text-ink/60">
+              {person.nationality}
+            </span>
+          </Link>
         ))}
       </CardSection>
     </>

@@ -1,16 +1,18 @@
 import * as personsService from "../services/persons.service.js";
 
-// Get all 
+
+// Get all (eller kun dem med en bestemt rolle, fx ?role=director)
 export async function getAll(req, res) {
-  const allPersons = await personsService.getAll();
+  const allPersons = await personsService.getAll(req.query.role);
   res.json(allPersons);
 }
-
 // Get single 
 export async function getById(req, res) {
   const person = await personsService.getById(req.params.id);
   res.status(200).json(person);
 }
+
+
 
 // Create new person
 export async function create(req, res) {

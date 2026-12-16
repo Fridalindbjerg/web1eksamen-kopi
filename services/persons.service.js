@@ -5,7 +5,15 @@ import HTTPError from "../errorhandling/HTTPError.js";
 import { PersonDto } from "../dtos/persons.dto.js";
 import PersonModel from "../models/persons.model.js";
 
-export async function getAll() {
+
+//ny GET ALL funktion. til når vi skal filtrere personer baseret på deres rolle. fx hvis vi vil have alle skuespillere eller alle instruktører. Vi sender rollen med som parameter, og hvis der er en rolle, så kaldes getByRole i personsRepository, ellers kaldes getAll.
+export async function getAll(role) {
+  if (role === "crew") {
+    return personsRepository.getCrew();
+  }
+  if (role) {
+    return personsRepository.getByRole(role);
+  }
   return personsRepository.getAll();
 }
 
@@ -43,6 +51,7 @@ function validatePerson(personData) {
     throw new HTTPError(400, "Death date must be after birth date");
   }
 }
+
 
 export async function create(body) {
   const personData = PersonDto.parse(body);

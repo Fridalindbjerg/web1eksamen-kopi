@@ -2,6 +2,7 @@ export default class Movie {
   id;
   title;
   genre_id;
+  genre;
   runtime;
   release_date;
   image;
@@ -12,6 +13,7 @@ export default class Movie {
     this.id = rows[0].id;
     this.title = rows[0].title;
     this.genre_id = rows[0].genre_id;
+    this.genre = rows[0].genre;
     this.runtime = rows[0].runtime;
     this.release_date = rows[0].release_date;
     this.image = rows[0].image;
@@ -24,8 +26,7 @@ export default class Movie {
         name: row.name,
         role_id: row.role_id,
         role: row.role,
+        image: row.person_image,
       }));
-
-   
   }
 }
