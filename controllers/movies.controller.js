@@ -1,10 +1,9 @@
 import * as moviesRepository from "../repositories/movies.repository.js";
 import * as moviesService from "../services/movies.service.js";
 
-
-// Get all 
+// Get all
 export async function getAll(req, res) {
-  const allMovies = await moviesRepository.getAll();
+  const allMovies = await moviesService.getAll();
   console.log("all Movies:", allMovies);
   res.json(allMovies);
 }

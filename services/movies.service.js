@@ -4,6 +4,11 @@ import { MovieDto } from "../dtos/movies.dto.js";
 import HTTPError from "../errorhandling/HTTPError.js";
 import MovieModel from "../models/movies.model.js";
 
+// Get all movies
+export async function getAll() {
+  return moviesRepository.getAll();
+}
+
 // Get single movie by id
 export async function getById(id) {
   const movie = await moviesRepository.getById(id);
