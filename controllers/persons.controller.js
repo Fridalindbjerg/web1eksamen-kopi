@@ -1,6 +1,5 @@
 import * as personsService from "../services/persons.service.js";
 
-
 // Get all (eller kun dem med en bestemt rolle, fx ?role=director)
 // ?limit begrænser antallet, fx /persons?role=actor&limit=8
 export async function getAll(req, res) {
@@ -14,8 +13,6 @@ export async function getById(req, res) {
   res.status(200).json(person);
 }
 
-
-
 // Create new person
 export async function create(req, res) {
   const newPerson = await personsService.create(req.body);
@@ -28,7 +25,7 @@ export async function update(req, res) {
   res.status(200).json(person);
 }
 
-// Delete 
+// Delete existing person
 export async function remove(req, res) {
   const deleted = await personsService.remove(req.params.id);
   res.status(200).json(deleted);

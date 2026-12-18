@@ -1,11 +1,12 @@
-
 import { useEffect, useState } from "react";
-import { useParams, NavLink } from "react-router";
+import { useParams, NavLink, useNavigate } from "react-router";
 import FormPerson from "../../components/formPerson";
 import RemoveMovie from "../../components/removeMovie";
+import DeleteButton from "../../components/deleteButton";
 
 export default function PersonDetail() {
   const { id } = useParams();
+  const navigate = useNavigate(); // <- navigerer tilbage efter sletning
   const [person, setPerson] = useState(null);
   const [error, setError] = useState(""); // fejl ved hentning: hele siden kan ikke vises
   const [isEditing, setIsEditing] = useState(false);
@@ -41,8 +42,7 @@ export default function PersonDetail() {
   if (!person) return <p>Loading...</p>;
 
   // OBS ÆNDR DETTE TIL KOMPONENT
-  const editButton =
-    "shrink-0 font-mono text-xs uppercase tracking-wide border border-ink px-4 py-2 hover:bg-ink hover:text-white";
+  const editButton = "shrink-0 font-mono text-xs uppercase tracking-wide border border-ink px-4 py-2 hover:bg-ink hover:text-white";
   const editLink = "shrink-0 font-mono text-xs uppercase tracking-wide hover:underline";
 
   //funktion til at formatere datoer fra YYYY-MM-DD til DD-MM-YYYY, så de er lettere at læse for os danskere;)
@@ -93,9 +93,12 @@ export default function PersonDetail() {
             <div className="flex-1 min-w-0 flex flex-col gap-6">
               <div className="flex items-start justify-between gap-6">
                 <h1 className="mb-0">{person.name}</h1>
-                <button onClick={() => setIsEditing(true)} className={editButton}>
-                  Edit
-                </button>
+                <div className="shrink-0 flex flex-col gap-2">
+                  <button onClick={() => setIsEditing(true)} className={editButton}>
+                    Edit
+                  </button>
+                  <DeleteButton url={`http://localhost:3000/persons/${person.id}`} name={person.name} onDeleted={() => navigate("/persons")} />
+                </div>
               </div>
 
               {/* <p className="font-mono text-xs uppercase tracking-wide">
@@ -125,7 +128,6 @@ export default function PersonDetail() {
               </button>
             </div>
             <ul className="flex flex-col gap-2">
-
               {/* mapper alle de film person er medvirkende i og skriver hvilken rolle de har haft. */}
               {person.movies.map((movie) => (
                 <li key={`${movie.movie_id}-${movie.role_id}`}>

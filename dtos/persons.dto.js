@@ -10,5 +10,8 @@ export const PersonDto = z.object({
   description: z.string().nullish(),
   gender: z.string().nullish(),
   nationality: z.string().nullish(),
-  image: z.url().default(DEFAULT_PERSON_IMAGE),
+  image: z
+    .url()
+    .nullish()
+    .transform((url) => url ?? DEFAULT_PERSON_IMAGE),
 });
