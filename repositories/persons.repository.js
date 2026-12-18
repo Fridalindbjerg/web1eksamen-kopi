@@ -105,4 +105,3 @@ export async function remove(id) {
   const result = await pool.query(/* SQL */ `DELETE FROM persons WHERE id = $1`, [id]);
   return result.rowCount > 0;
 }
-}
