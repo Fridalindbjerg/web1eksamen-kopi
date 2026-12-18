@@ -32,10 +32,12 @@ export async function getById(id) {
   return result.rows;
 }
 
+
+
 //til filtrering af personer baseret på deres rolle BRUGES FEKS PÅ FORSIDEN I "ALL ACTORS" OG ALL DIRECTORS SECTIONER
 //Get persons with a specific role (fx "actor" eller "director")
-export async function getByRole(role) {
-  // DISTINCT fordi en person kan have samme rolle i flere film og ellers ville komme med flere gange
+// implementeret limit
+export async function getByRole(role, limit) {
   const result = await pool.query(
     /* SQL */
     `SELECT DISTINCT persons.id, persons.name, persons.birth_date, persons.death_date, persons.description, persons.gender, persons.nationality, persons.image,
@@ -44,23 +46,26 @@ export async function getByRole(role) {
      JOIN cast_crew ON cast_crew.person_id = persons.id
      JOIN roles ON roles.id = cast_crew.role_id
      WHERE roles.name = $1
-     ORDER BY persons.id`,
-    [role],
+     ORDER BY persons.id
+     LIMIT $2`,
+    [role, limit ?? null],
   );
   return result.rows;
 }
 
-//Get all crew (alle der ikke er actor eller director)
-export async function getCrew() {
+export async function getCrew(limit) {
   const result = await pool.query(
     /* SQL */
-    `SELECT DISTINCT persons.id, persons.name, persons.birth_date, persons.death_date, persons.description, persons.gender, persons.nationality, persons.image,
+    `--vi bruger DISTINCT fordi en person kan have samme rolle i flere film og ellers ville komme med flere gange
+    SELECT DISTINCT persons.id, persons.name, persons.birth_date, persons.death_date, persons.description, persons.gender, persons.nationality, persons.image,
        EXTRACT(YEAR FROM age(COALESCE(persons.death_date, CURRENT_DATE), persons.birth_date))::int AS age
      FROM persons
      JOIN cast_crew ON cast_crew.person_id = persons.id
      JOIN roles ON roles.id = cast_crew.role_id
      WHERE roles.name NOT IN ('actor', 'director')
-     ORDER BY persons.id`,
+     ORDER BY persons.id
+     LIMIT $1`,
+    [limit ?? null],
   );
   return result.rows;
 }

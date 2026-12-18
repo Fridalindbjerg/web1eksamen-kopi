@@ -4,10 +4,33 @@ import { MovieDto } from "../dtos/movies.dto.js";
 import HTTPError from "../errorhandling/HTTPError.js";
 import MovieModel from "../models/movies.model.js";
 
+
 // Get all movies
-export async function getAll() {
-  return moviesRepository.getAll();
+// limit kommer fra controlleren (req.query.limit) og er altid en tekst (da en url linje altid er en string), fx "?limit=6", eller undefined.
+export async function getAll(limit) {
+  
+  //her siger vi: hvis der ikke er nogen limit, så hent alle film.
+ 
+  if (limit === undefined) return moviesRepository.getAll();
+
+  // her laver vi limit om til et tal istedet for en sting, så vi kan tjekke om det er et helt tal og ikke fx "abc" eller "2.5"
+const limitNumber = Number(limit);
+
+// I den første if sætning her siger vi: tjek om limit er et helt tal. hvis ikke så smid en status 400 og en fejlbesked.
+if (!Number.isInteger(limitNumber)) {
+  throw new HTTPError(400, "Limit must be a whole number");
 }
+
+// her siger vi at limit ikke må være under 1 fx 0. 
+// ?limit=0 ville give en tom liste
+// hvis man ingen limit vil have, så skal man bare ikke skrive ?limit=... i url'en. ( if (limit === undefined) return moviesRepository.getAll();)
+if (limitNumber < 1) {
+  throw new HTTPError(400, "Limit must be at least 1");
+}
+
+  return moviesRepository.getAll(limitNumber);
+}
+
 
 // Get single movie by id
 export async function getById(id) {
