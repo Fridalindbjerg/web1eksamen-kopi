@@ -46,7 +46,9 @@ export default function PersonDetail() {
   const editLink = "shrink-0 font-mono text-xs uppercase tracking-wide hover:underline";
 
   //funktion til at formatere datoer fra YYYY-MM-DD til DD-MM-YYYY, så de er lettere at læse for os danskere;)
-  function formatDate(date) {
+function formatDate(date) {
+  // Nogle personer har ingen dato. Så vis ingenting i stedet for at crashe.
+  if (!date) return "";
   const [year, month, day] = date.split("-");
   return `${day}-${month}-${year}`;
 }
