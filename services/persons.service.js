@@ -7,22 +7,32 @@ import PersonModel from "../models/persons.model.js";
 
 
 //ny GET ALL funktion. til når vi skal filtrere personer baseret på deres rolle. fx hvis vi vil have alle skuespillere eller alle instruktører. Vi sender rollen med som parameter, og hvis der er en rolle, så kaldes getByRole i personsRepository, ellers kaldes getAll.
-export async function getAll(role) {
+export async function getAll(role, limit) {
+  let limitNumber;
+
+  // Kun hvis der står ?limit i URL'en, skal den tjekkes. Ellers forbliver limitNumber undefined, og der hentes alle.
+  if (limit !== undefined) {
+    // her laver vi limit om til et tal i stedet for en string
+    limitNumber = Number(limit);
+
+    // Tjekker at limit er et helt tal (afviser fx "abc" og "2.5")
+    if (!Number.isInteger(limitNumber)) {
+      throw new HTTPError(400, "Limit must be a whole number");
+    }
+
+    // Limit skal være mindst 1. 0 ville give en tom liste, og negative tal (fx -4) giver fejl i databasen.
+    if (limitNumber < 1) {
+      throw new HTTPError(400, "Limit must be at least 1");
+    }
+  }
+
   if (role === "crew") {
-    return personsRepository.getCrew();
+    return personsRepository.getCrew(limitNumber);
   }
   if (role) {
-    return personsRepository.getByRole(role);
+    return personsRepository.getByRole(role, limitNumber);
   }
-  return personsRepository.getAll();
-}
-
-export async function getById(id) {
-  const person = await personsRepository.getById(id);
-
-  if (!person) throw new HTTPError(404, "Person does not exist");
-
-  return new PersonModel(person);
+  return personsRepository.getAll(limitNumber);
 }
 
 //------

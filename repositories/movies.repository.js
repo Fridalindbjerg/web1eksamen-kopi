@@ -1,31 +1,36 @@
 import { pool } from "../db.js";
-import MovieModel from "../models/movies.model.js";
 
 //Get all movies
-//  SELECT movies.id, movies.title, movies.runtime, movies.release_date,
-//   genres.name AS genre,
-//   persons.name as director
-//   FROM movies
-//     JOIN cast_crew on movies.id = cast_crew.movie_id
-//   JOIN genres ON movies.genre_id = genres.id
-//   JOIN persons ON persons.id = cast_crew.person_id
-//   JOIN roles ON roles.id = cast_crew.role_id WHERE roles.name = 'Director'
-//   ORDER BY movies.id
-export async function getAll() {
-  const result = await pool.query(
-    /* SQL */
-    `SELECT movies.id, movies.title, movies.runtime, movies.release_date, movies.image, movies.description,
-    genres.name AS genre, persons.name AS director
+//implementeret limit. fra vores controller. 
+// feks fx /movies?limit=6.
+// hvis limit ikke er sat, vil den returnere alle film.
+export async function getAll(limit) {
+  const result = await pool.query(/* SQL */ `
+
+     SELECT movies.id, movies.title, movies.runtime, movies.release_date, movies.image, movies.description,
+      genres.name AS genre,
+      persons.name AS director
     FROM movies
     JOIN genres ON genres.id = movies.genre_id
     LEFT JOIN cast_crew ON cast_crew.movie_id = movies.id
     AND cast_crew.role_id = (SELECT id FROM roles WHERE name = 'director')
     LEFT JOIN persons ON persons.id = cast_crew.person_id
-    ORDER BY movies.id 
-  `,
-  );
+    ORDER BY movies.id
+
+    --her skriver vi limit ind som parameter.
+    --$1 er en placeholder for limit. værdien står i arrayet nedenfor, og databasen sætter den ind på $1's plads
+
+
+    LIMIT $1
+
+
+    `, [limit ?? null]);
+    // her siger vi: [limit ?? null]. ?? betyder at hvis limit er undefined, så sæt den til null.
+    // dette gør vi fordi at sql ikke kender undefined. 
+    // så hvis limit er null, vil sql ignorere limit og returnere alle rækker.
   return result.rows;
 }
+
 
 //Get single movie by ID
 export async function getById(id) {

@@ -14,7 +14,7 @@ export default function Home() {
   useEffect(() => {
     async function fetchMovies() {
       try {
-        const response = await fetch("http://localhost:3000/movies");
+        const response = await fetch("http://localhost:3000/movies?limit=6");
         if (!response.ok) {
           const errorData = await response.json();
           throw new Error(errorData.message);
@@ -27,11 +27,11 @@ export default function Home() {
       }
     }
 
-    // Henter personer med en bestemt rolle ("actor", "director" eller "crew")
-    // og gemmer dem med den set-funktion, vi giver med
-    async function fetchPersonsByRole(role, setPersons) {
-      try {
-        const response = await fetch(`http://localhost:3000/persons?role=${role}`);
+  // Henter personer med en bestemt rolle ("actor", "director" eller "crew")
+// limit bestemmer hvor mange backend skal sende, og setPersons er den set-funktion, vi gemmer dem med
+async function fetchPersonsByRole(role, limit, setPersons) {
+  try {
+    const response = await fetch(`http://localhost:3000/persons?role=${role}&limit=${limit}`);
         if (!response.ok) {
           const errorData = await response.json();
           throw new Error(errorData.message);
@@ -45,9 +45,9 @@ export default function Home() {
     }
 
     fetchMovies();
-    fetchPersonsByRole("actor", setActors);
-    fetchPersonsByRole("director", setDirectors);
-    fetchPersonsByRole("crew", setCrew);
+fetchPersonsByRole("actor", 8, setActors);
+fetchPersonsByRole("director", 6, setDirectors);
+fetchPersonsByRole("crew", 20, setCrew);
   }, []);
 
   if (error) return <p>{error}</p>;
@@ -55,7 +55,7 @@ export default function Home() {
   return (
     <>
       <CardSection title="All movies" totalItems={movies.length} seeAll="/movies">
-        {movies.slice(0, 6).map((movie) => (
+       {movies.map((movie) => (
           <Card
             key={movie.id}
             to={`/movies/${movie.id}`}
@@ -75,7 +75,7 @@ export default function Home() {
         seeAll="/persons?role=actor"
         grid="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-8 gap-x-4 gap-y-8"
       >
-        {actors.slice(0, 8).map((person) => (
+        {actors.map((person) => (
           <Card
             key={person.id}
             to={`/persons/${person.id}`}
@@ -95,7 +95,7 @@ export default function Home() {
         seeAll="/persons?role=director"
         grid="flex flex-col"
       >
-        {directors.slice(0, 6).map((person, index) => (
+        {directors.map((person, index) => (
           <Link
             key={person.id}
             to={`/persons/${person.id}`}
@@ -121,7 +121,7 @@ export default function Home() {
         seeAll="/persons?role=crew"
         grid="grid grid-cols sm:grid-cols-2 lg:grid-cols-4 gap-x-4"
       >
-        {crew.slice(0, 16).map((person) => (
+      {crew.map((person) => (
           <Link
             key={person.id}
             to={`/persons/${person.id}`}

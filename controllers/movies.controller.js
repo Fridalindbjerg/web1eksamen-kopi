@@ -1,11 +1,13 @@
-import * as moviesRepository from "../repositories/movies.repository.js";
 import * as moviesService from "../services/movies.service.js";
+
 
 // Get all
 export async function getAll(req, res) {
-  const allMovies = await moviesService.getAll();
-  console.log("all Movies:", allMovies);
-  res.json(allMovies);
+  // Læser ?limit fra URL'en (fx /movies?limit=6) og sender den videre til servicen.
+  // Står der ingen ?limit, er req.query.limit undefined, og servicen henter alle film.
+  const limit = req.query.limit;
+  const allMovies = await moviesService.getAll(limit);
+  res.status(200).json(allMovies);
 }
 
 // Get single
