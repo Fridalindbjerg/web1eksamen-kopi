@@ -6,6 +6,7 @@ import GetAllMovies from "./pages/getAllMovies/movieslist.jsx";
 import GetSingleMovie from "./pages/getSingleMovie/movieDetail.jsx";
 import GetAllPersons from "./pages/getAllPersons/personsList.jsx";
 import GetSinglePerson from "./pages/getSinglePerson/personDetail.jsx";
+import GetAllGenresAndRoles from "./pages/getAllGenresAndRoles/genresAndRolesList.jsx";
 import Home from "./pages/home/home.jsx";
 
 const root = document.getElementById("root");
@@ -24,6 +25,9 @@ ReactDOM.createRoot(root).render(
         <Route path="persons">
           <Route index element={<GetAllPersons />} />
           <Route path=":id" element={<GetSinglePerson />} />
+        </Route>
+        <Route path="genresandroles">
+          <Route index element={<GetAllGenresAndRoles />}></Route>
         </Route>
       </Route>
     </Routes>

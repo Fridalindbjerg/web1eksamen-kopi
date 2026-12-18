@@ -5,26 +5,16 @@ import { useState, useEffect } from "react";
 
 const schema = z.object({
   type: z.enum(["roles", "genres"]),
-
   name: z.string().trim().min(1).max(100),
 });
 
-//Et tomt inputfelt giver aldrig null. derfor laver vi en funktion, der konverterer tomme strenge til null, så vi kan sende det til backend.
-function emptyStringToNull(value) {
-  if (value === "") {
-    return null;
-  } else {
-    return value;
-  }
-}
-
-export default function FormHome({ onSaved }) {
+export default function FormHome() {
   const [form, setForm] = useState(false);
-
   const {
     register,
     handleSubmit,
     setError,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(schema),
@@ -44,6 +34,8 @@ export default function FormHome({ onSaved }) {
       if (!response.ok) {
         throw new Error(`${post.message}`);
       }
+      reset();
+      setForm(false);
     } catch (error) {
       setError("root", { message: `${error.message}` });
     }
@@ -98,7 +90,6 @@ export default function FormHome({ onSaved }) {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  onClick={() => setForm(false)}
                   className="font-mono text-xs uppercase tracking-wide border border-ink px-4 py-2 hover:bg-ink hover:text-white disabled:opacity-30"
                 >
                   {isSubmitting ? "Submitting..." : "Submit"}

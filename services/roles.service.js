@@ -17,12 +17,11 @@ export async function create(body) {
   const newRoleData = RoleDto.parse(body);
 
   //tjekker om rollenavnet allerede bliver brugt i databasen, hvis det gør, så kaster vi en HTTPError med status 409 (Conflict) og en besked om at rollen allerede eksisterer.
-if (await rolesRepository.getByName(newRoleData.name)) {
-  throw new HTTPError(409, "Role already exists");
+  if (await rolesRepository.getByName(newRoleData.name)) {
+    throw new HTTPError(409, "Role already exists");
+  }
+  return rolesRepository.create(newRoleData);
 }
-return rolesRepository.create(newRoleData);
-}
-
 
 export async function update(id, body) {
   const newRoleData = RoleDto.parse(body);
@@ -31,14 +30,15 @@ export async function update(id, body) {
   return role;
 }
 
-
-
 export async function remove(id) {
   const role = await rolesRepository.getById(id);
   if (!role) throw new HTTPError(404, "Role does not exist");
 
   if (await castCrewRepository.isRoleUsedInCastCrew(id)) {
-    throw new HTTPError(409, "Role is used in cast_crew");
+    throw new HTTPError(
+      409,
+      "This role can't be deleted because it's used in one or more movies",
+    );
   }
 
   return rolesRepository.remove(id);

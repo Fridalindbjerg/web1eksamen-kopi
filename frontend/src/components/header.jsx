@@ -1,5 +1,4 @@
 import { NavLink } from "react-router";
-import FormHome from "../components/formHome.jsx";
 
 // Logo til venstre, søg og menu samlet til højre.
 export default function Header() {
@@ -34,8 +33,13 @@ export default function Header() {
           >
             Cast & crew
           </NavLink>
+          <NavLink
+            to="/genresandroles"
+            className="underline-offset-4 hover:underline  aria-[current=page]:underline"
+          >
+            Genres & Roles
+          </NavLink>
         </nav>
-        <FormHome />
       </div>
     </header>
   );
