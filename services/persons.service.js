@@ -35,6 +35,14 @@ export async function getAll(role, limit) {
   return personsRepository.getAll(limitNumber);
 }
 
+export async function getById(id) {
+  const person = await personsRepository.getById(id);
+
+  if (!person) throw new HTTPError(404, "Person does not exist");
+
+  return new PersonModel(person);
+}
+
 //------
 
 //Hjælpefunktion til at validere persondata og tjekke om datoerne for fødselsdag og dødsdag er gyldige.
