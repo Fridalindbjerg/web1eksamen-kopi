@@ -1,17 +1,16 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate, NavLink } from "react-router";
+import { useParams, NavLink, useNavigate } from "react-router";
 import FormMovie from "../../components/formMovie";
 import AddCast from "../../components/addCast";
 import RemoveCast from "../../components/removeCast";
+import DeleteButton from "../../components/deleteButton";
 
 export default function MovieDetail() {
   const { id } = useParams();
-  const navigate = useNavigate();
+  const navigate = useNavigate(); // <- navigerer tilbage efter sletning
   const [movie, setMovie] = useState(null);
   const [error, setError] = useState(""); // fejl ved hentning: hele siden kan ikke vises
   const [isEditing, setIsEditing] = useState(false);
-  const [deleteError, setDeleteError] = useState("");
-  const [isDeleting, setIsDeleting] = useState(false);
 
   function handleSaved(savedMovie) {
     setMovie({ ...movie, ...savedMovie });
@@ -31,31 +30,6 @@ export default function MovieDetail() {
     } catch (error) {
       setError("Could not fetch movie.");
       console.error("Error occurred while fetching movie:", error.message);
-    }
-  }
-
-  async function handleDeleteMovie() {
-    if (!window.confirm(`Are you sure you want to delete ${movie.title}? This cannot be undone.`)) return;
-
-    setDeleteError("");
-    setIsDeleting(true);
-
-    try {
-      const response = await fetch(`http://localhost:3000/movies/${id}`, {
-        method: "DELETE",
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message);
-      }
-
-      navigate("/movies");
-    } catch (error) {
-      setDeleteError("Could not delete movie. Please try again.");
-      console.error("Error occurred while deleting movie:", error.message);
-    } finally {
-      setIsDeleting(false);
     }
   }
 
@@ -84,9 +58,6 @@ export default function MovieDetail() {
             {/* Top: titel og luk */}
             <div className="sticky top-0 bg-white flex items-baseline justify-between gap-6 border-b border-ink px-6 py-4 font-mono text-xs uppercase tracking-wide">
               <p>Edit: {movie.title}</p>
-              <button onClick={() => setIsEditing(false)} className="uppercase hover:underline">
-                Close ×
-              </button>
               <button onClick={() => setIsEditing(false)} className="uppercase hover:underline">
                 Close ×
               </button>
@@ -129,18 +100,11 @@ export default function MovieDetail() {
             <div className="flex-1 min-w-0 flex flex-col gap-6">
               <div className="flex items-start justify-between gap-6">
                 <h1 className="mb-0">{movie.title}</h1>
-                <div className="flex shrink-0 flex-col items-end gap-2">
+                <div className="shrink-0 flex flex-col gap-2">
                   <button onClick={() => setIsEditing(true)} className={editButton}>
                     Edit
                   </button>
-                  <button
-                    onClick={handleDeleteMovie}
-                    disabled={isDeleting}
-                    className="font-mono text-xs uppercase tracking-wide border border-red-700 px-4 py-2 text-red-700 hover:bg-red-700 hover:text-white disabled:opacity-50"
-                  >
-                    {isDeleting ? "Deleting…" : "Delete movie"}
-                  </button>
-                  {deleteError && <p className="max-w-40 text-right font-mono text-xs text-red-700">{deleteError}</p>}
+                  <DeleteButton url={`http://localhost:3000/movies/${movie.id}`} name={movie.title} onDeleted={() => navigate("/movies")} />
                 </div>
               </div>
 
