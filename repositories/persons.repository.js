@@ -2,7 +2,13 @@ import { pool } from "../db.js";
 
 //Get all persons
 export async function getAll() {
-  const result = await pool.query("SELECT *,  EXTRACT(YEAR FROM age(COALESCE(death_date, CURRENT_DATE), birth_date))::int AS age FROM persons ORDER BY id");
+  const result = await pool.query(
+    /* SQL */
+    `SELECT persons.id, persons.name, persons.birth_date, persons.death_date, persons.description, persons.gender, persons.nationality, persons.image,
+       EXTRACT(YEAR FROM age(COALESCE(persons.death_date, CURRENT_DATE), persons.birth_date))::int AS age
+     FROM persons
+     ORDER BY persons.id`,
+  );
   return result.rows;
 }
 
@@ -11,7 +17,9 @@ export async function getById(id) {
   // extract udregner alderen på personen. Hvis personen er død, udregnes der til dødsdatoen. ::indt konverterer resultatet til et heltal.
   const result = await pool.query(
     /* SQL */
-    `SELECT persons.*,  EXTRACT(YEAR FROM age(COALESCE(death_date, CURRENT_DATE), birth_date))::int AS age, movies.id AS movie_id, movies.title, roles.id AS role_id, roles.name AS role
+    `SELECT persons.id, persons.name, persons.birth_date, persons.death_date, persons.description, persons.gender, persons.nationality, persons.image,
+       EXTRACT(YEAR FROM age(COALESCE(persons.death_date, CURRENT_DATE), persons.birth_date))::int AS age,
+       movies.id AS movie_id, movies.title, roles.id AS role_id, roles.name AS role
      FROM persons
      LEFT JOIN cast_crew ON cast_crew.person_id = persons.id
      LEFT JOIN movies ON movies.id = cast_crew.movie_id
@@ -30,7 +38,8 @@ export async function getByRole(role) {
   // DISTINCT fordi en person kan have samme rolle i flere film og ellers ville komme med flere gange
   const result = await pool.query(
     /* SQL */
-    `SELECT DISTINCT persons.*, EXTRACT(YEAR FROM age(COALESCE(death_date, CURRENT_DATE), birth_date))::int AS age
+    `SELECT DISTINCT persons.id, persons.name, persons.birth_date, persons.death_date, persons.description, persons.gender, persons.nationality, persons.image,
+       EXTRACT(YEAR FROM age(COALESCE(persons.death_date, CURRENT_DATE), persons.birth_date))::int AS age
      FROM persons
      JOIN cast_crew ON cast_crew.person_id = persons.id
      JOIN roles ON roles.id = cast_crew.role_id
@@ -45,7 +54,8 @@ export async function getByRole(role) {
 export async function getCrew() {
   const result = await pool.query(
     /* SQL */
-    `SELECT DISTINCT persons.*, EXTRACT(YEAR FROM age(COALESCE(death_date, CURRENT_DATE), birth_date))::int AS age
+    `SELECT DISTINCT persons.id, persons.name, persons.birth_date, persons.death_date, persons.description, persons.gender, persons.nationality, persons.image,
+       EXTRACT(YEAR FROM age(COALESCE(persons.death_date, CURRENT_DATE), persons.birth_date))::int AS age
      FROM persons
      JOIN cast_crew ON cast_crew.person_id = persons.id
      JOIN roles ON roles.id = cast_crew.role_id
@@ -94,4 +104,5 @@ export async function update(id, person) {
 export async function remove(id) {
   const result = await pool.query(/* SQL */ `DELETE FROM persons WHERE id = $1`, [id]);
   return result.rowCount > 0;
+}
 }

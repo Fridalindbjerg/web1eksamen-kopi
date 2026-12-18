@@ -45,6 +45,12 @@ export default function PersonDetail() {
   const editButton = "shrink-0 font-mono text-xs uppercase tracking-wide border border-ink px-4 py-2 hover:bg-ink hover:text-white";
   const editLink = "shrink-0 font-mono text-xs uppercase tracking-wide hover:underline";
 
+  //funktion til at formatere datoer fra YYYY-MM-DD til DD-MM-YYYY, så de er lettere at læse for os danskere;)
+  function formatDate(date) {
+  const [year, month, day] = date.split("-");
+  return `${day}-${month}-${year}`;
+}
+
   return (
     <>
       {/* ------------EDIT PERSON WINDOW ------------------ */}
@@ -95,9 +101,17 @@ export default function PersonDetail() {
                 </div>
               </div>
 
-              <p className="font-mono text-xs uppercase tracking-wide">
+              {/* <p className="font-mono text-xs uppercase tracking-wide">
                 {person.death_date ? `Died at ${person.age}` : `Age ${person.age}`} · {person.nationality} · {person.gender}
-              </p>
+              </p> */}
+     <p className="font-mono text-xs uppercase tracking-wide">
+  {formatDate(person.birth_date)}
+  {person.death_date && ` – ${formatDate(person.death_date)}`}
+  {" · "}
+  {person.death_date ? `Died at ${person.age}` : `Age ${person.age}`}
+  {" · "}
+  {person.nationality} · {person.gender}
+</p>
 
               <p className="text-base leading-relaxed max-w-prose">{person.description}</p>
             </div>
