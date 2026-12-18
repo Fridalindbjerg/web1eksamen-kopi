@@ -57,7 +57,7 @@ export async function getCrew() {
 
 //Create new person
 export async function create(person) {
-    // extract udregner alderen på personen. Hvis personen er død, udregnes der til dødsdatoen. ::indt konverterer resultatet til et heltal.
+  // extract udregner alderen på personen. Hvis personen er død, udregnes der til dødsdatoen. ::indt konverterer resultatet til et heltal.
 
   const result = await pool.query(/* SQL */ `INSERT INTO persons (name, birth_date, death_date, description, gender, nationality, image) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`, [
     person.name,
@@ -88,4 +88,10 @@ export async function update(id, person) {
   if (result.rowCount === 0) return null;
   const updatedId = result.rows[0].id;
   return getById(updatedId);
+}
+
+// Delete existing person
+export async function remove(id) {
+  const result = await pool.query(/* SQL */ `DELETE FROM persons WHERE id = $1`, [id]);
+  return result.rowCount > 0;
 }
