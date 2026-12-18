@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { useParams, NavLink } from "react-router";
+import { useParams, NavLink, useNavigate } from "react-router";
 import FormMovie from "../../components/formMovie";
 import AddCast from "../../components/addCast";
 import RemoveCast from "../../components/removeCast";
+import DeleteButton from "../../components/deleteButton";
 
 export default function MovieDetail() {
   const { id } = useParams();
+  const navigate = useNavigate(); // <- navigerer tilbage efter sletning
   const [movie, setMovie] = useState(null);
   const [error, setError] = useState(""); // fejl ved hentning: hele siden kan ikke vises
   const [isEditing, setIsEditing] = useState(false);
@@ -41,19 +43,15 @@ export default function MovieDetail() {
   const year = movie.release_date?.slice(0, 4);
   const director = movie.persons.find((p) => p.role?.toLowerCase() === "director");
   const actors = movie.persons.filter((p) => p.role?.toLowerCase() === "actor");
- const crew = movie.persons.filter((p) => p.role?.toLowerCase() !== "actor");
+  const crew = movie.persons.filter((p) => p.role?.toLowerCase() !== "actor");
 
   // OBS ÆNDR DETTE
-  const editButton =
-    "shrink-0 font-mono text-xs uppercase tracking-wide border border-ink px-4 py-2 hover:bg-ink hover:text-white";
+  const editButton = "shrink-0 font-mono text-xs uppercase tracking-wide border border-ink px-4 py-2 hover:bg-ink hover:text-white";
   const editLink = "shrink-0 font-mono text-xs uppercase tracking-wide hover:underline";
-
-
 
   return (
     <>
-
-    {/* ------------EDIT MOVIE WINDOW ------------------ */}
+      {/* ------------EDIT MOVIE WINDOW ------------------ */}
       {isEditing && (
         <div className="fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-4 md:p-8">
           <div className="bg-white w-full max-w-2xl max-h-full overflow-y-auto border border-ink">
@@ -86,26 +84,28 @@ export default function MovieDetail() {
         </div>
       )}
 
-       {/* ------------EDIT MOVIE WINDOW SLUT ------------------ */}
+      {/* ------------EDIT MOVIE WINDOW SLUT ------------------ */}
 
-
-        {/* ------------ FILM OVERVIEW------------------ */}
+      {/* ------------ FILM OVERVIEW------------------ */}
 
       <div className="flex flex-col gap-16 md:gap-24">
         {/* Sektion 1: film til venstre, top cast til højre */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-x-12 gap-y-16">
           {/* Film: plakat og info. Fylder 2 af 3 kolonner */}
           <section className="lg:col-span-2 flex flex-col sm:flex-row gap-8">
-           <div className="w-40 md:w-64 shrink-0 self-start aspect-2/3 bg-mist overflow-hidden">
+            <div className="w-40 md:w-64 shrink-0 self-start aspect-2/3 bg-mist overflow-hidden">
               <img src={movie.image || "/default-movie.jpg"} alt={movie.title} className="w-full h-full object-cover" />
             </div>
 
             <div className="flex-1 min-w-0 flex flex-col gap-6">
               <div className="flex items-start justify-between gap-6">
                 <h1 className="mb-0">{movie.title}</h1>
-                <button onClick={() => setIsEditing(true)} className={editButton}>
-                  Edit
-                </button>
+                <div className="shrink-0 flex flex-col gap-2">
+                  <button onClick={() => setIsEditing(true)} className={editButton}>
+                    Edit
+                  </button>
+                  <DeleteButton url={`http://localhost:3000/movies/${movie.id}`} name={movie.title} onDeleted={() => navigate("/movies")} />
+                </div>
               </div>
 
               <p className="font-mono text-xs uppercase tracking-wide">
@@ -139,11 +139,7 @@ export default function MovieDetail() {
               {actors.slice(0, 6).map((person) => (
                 <li key={`${person.person_id}-${person.role_id}`} className=" py-3">
                   <NavLink to={`/persons/${person.person_id}`} className="group flex items-center gap-4">
-                    <img
-                      src={person.image || "/default-person.jpg"}
-                      alt={person.name}
-                      className="w-12 h-12 rounded-full object-cover"
-                    />
+                    <img src={person.image || "/default-person.jpg"} alt={person.name} className="w-12 h-12 rounded-full object-cover" />
                     <span className="text-base group-hover:underline">{person.name}</span>
                   </NavLink>
                 </li>
@@ -152,7 +148,7 @@ export default function MovieDetail() {
           </section>
         </div>
 
-                {/* Sektion 2: Cast & Crew delt i to lister. Kun til visning. Sletning ligger i Edit-modalen */}
+        {/* Sektion 2: Cast & Crew delt i to lister. Kun til visning. Sletning ligger i Edit-modalen */}
         <section className="flex flex-col gap-6">
           <div className="flex items-baseline justify-between gap-6 border-b border-ink pb-4">
             <h2 className="text-3xl mb-0">Cast &amp; Crew</h2>
@@ -161,26 +157,21 @@ export default function MovieDetail() {
             </button>
           </div>
 
-<div className="grid grid-cols-1 md:grid-cols-3 gap-x-12 gap-y-10">
-           {/* Cast: kun skuespillere, med rundt billede som i Top cast */}
-<div className="flex flex-col gap-2">
-  <h3 className="font-mono text-xs uppercase tracking-wide">Cast</h3>
-  <ul className="flex flex-col">
-    {actors.map((person) => (
-      <li key={`${person.person_id}-${person.role_id}`} className="py-2">
-        <NavLink to={`/persons/${person.person_id}`} className="group flex items-center gap-4">
-          <img
-            src={person.image || "/default-person.jpg"}
-            alt={person.name}
-            className="w-10 h-10 rounded-full object-cover"
-          />
-          <span className="text-base group-hover:underline">{person.name}</span>
-        </NavLink>
-      </li>
-    ))}
-  </ul>
-</div>
-
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-x-12 gap-y-10">
+            {/* Cast: kun skuespillere, med rundt billede som i Top cast */}
+            <div className="flex flex-col gap-2">
+              <h3 className="font-mono text-xs uppercase tracking-wide">Cast</h3>
+              <ul className="flex flex-col">
+                {actors.map((person) => (
+                  <li key={`${person.person_id}-${person.role_id}`} className="py-2">
+                    <NavLink to={`/persons/${person.person_id}`} className="group flex items-center gap-4">
+                      <img src={person.image || "/default-person.jpg"} alt={person.name} className="w-10 h-10 rounded-full object-cover" />
+                      <span className="text-base group-hover:underline">{person.name}</span>
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
             {/* Crew: alle andre roller, med rollen foran navnet */}
             <div className="md:col-span-2 flex flex-col gap-2">

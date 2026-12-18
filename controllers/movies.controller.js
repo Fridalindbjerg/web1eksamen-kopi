@@ -31,7 +31,6 @@ export async function update(req, res) {
 }
 
 // Delete existing movie
-
 //OBS denne (DELETE) hedder remove og ikke delete, da delete er et
 //reserveret ord i JS.
 export async function remove(req, res) {

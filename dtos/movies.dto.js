@@ -8,7 +8,9 @@ export const MovieDto = z.object({
   genre_id: z.number().int(),
   runtime: z.number().int().positive(),
   release_date: z.iso.date(),
-  image: z.url().default(DEFAULT_MOVIE_IMAGE),
+  image: z
+    .url()
+    .nullish()
+    .transform((url) => url ?? DEFAULT_PERSON_IMAGE),
   description: z.string().nullish(),
-image: z.string().nullish(),
 });
