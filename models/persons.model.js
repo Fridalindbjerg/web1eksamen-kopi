@@ -13,6 +13,7 @@ export default class Person {
     console.log("model kører");
     this.id = rows[0].id;
     this.name = rows[0].name;
+    this.age = rows[0].age;
     this.birth_date = rows[0].birth_date;
     this.death_date = rows[0].death_date;
     this.description = rows[0].description;
