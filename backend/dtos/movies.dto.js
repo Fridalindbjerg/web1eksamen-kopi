@@ -11,6 +11,6 @@ export const MovieDto = z.object({
   image: z
     .url()
     .nullish()
-    .transform((url) => url ?? DEFAULT_PERSON_IMAGE),
+    .transform((url) => url ?? DEFAULT_MOVIE_IMAGE),
   description: z.string().nullish(),
 });
