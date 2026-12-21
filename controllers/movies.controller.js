@@ -1,8 +1,16 @@
 import * as moviesService from "../services/movies.service.js";
 
-
-// Get all
+// Get all (med search query)
 export async function getAll(req, res) {
+  const search = req.query.search; // <- Læser ?search fra URL'en
+
+  // vi tjekker først, om clienten har skrevet noget i søgefeltet - hvis ja, hent det der søges efter
+  if (search) {
+    const movies = await moviesService.search(search);
+    res.status(200).json(movies);
+  }
+
+  // hvis ikke client har søgt, så hent limited film
   // Læser ?limit fra URL'en (fx /movies?limit=6) og sender den videre til servicen.
   // Står der ingen ?limit, er req.query.limit undefined, og servicen henter alle film.
   const limit = req.query.limit;

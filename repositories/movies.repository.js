@@ -1,11 +1,12 @@
 import { pool } from "../db.js";
 
 //Get all movies
-//implementeret limit. fra vores controller. 
+//implementeret limit. fra vores controller.
 // feks fx /movies?limit=6.
 // hvis limit ikke er sat, vil den returnere alle film.
 export async function getAll(limit) {
-  const result = await pool.query(/* SQL */ `
+  const result = await pool.query(
+    /* SQL */ `
 
      SELECT movies.id, movies.title, movies.runtime, movies.release_date, movies.image, movies.description,
       genres.name AS genre,
@@ -24,13 +25,36 @@ export async function getAll(limit) {
     LIMIT $1
 
 
-    `, [limit ?? null]);
-    // her siger vi: [limit ?? null]. ?? betyder at hvis limit er undefined, så sæt den til null.
-    // dette gør vi fordi at sql ikke kender undefined. 
-    // så hvis limit er null, vil sql ignorere limit og returnere alle rækker.
+    `,
+    [limit ?? null],
+  );
+  // her siger vi: [limit ?? null]. ?? betyder at hvis limit er undefined, så sæt den til null.
+  // dette gør vi fordi at sql ikke kender undefined.
+  // så hvis limit er null, vil sql ignorere limit og returnere alle rækker.
   return result.rows;
 }
 
+// Search movies by title
+// SearchQuery kommer fra servicen og er trimmet derinde
+export async function search(searchQuery) {
+  const result = await pool.query(
+    /* SQL */
+    `SELECT movies.id, movies.title, movies.runtime, movies.release_date, movies.image, movies.description, 
+    genres.name AS genre, 
+    persons.name AS director 
+    FROM movies JOIN genres ON genres.id = movies.genre_id 
+    LEFT JOIN cast_crew ON cast_crew.movie_id = movies.id 
+    AND cast_crew.role_id = (SELECT id FROM roles WHERE name = 'director') 
+    LEFT JOIN persons ON persons.id = cast_crew.person_id 
+
+    --finder kun film hvor titlen indeholder søgeordet
+    --$1 er placeholder for søgeordet
+    WHERE movies.title ILIKE $1 
+    ORDER BY movies.title`,
+    [`%${searchQuery}%`],
+  );
+  return result.rows;
+}
 
 //Get single movie by ID
 export async function getById(id) {
