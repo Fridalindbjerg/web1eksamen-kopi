@@ -45,9 +45,7 @@ export default function MovieDetail() {
   const actors = movie.persons.filter((p) => p.role?.toLowerCase() === "actor");
   const crew = movie.persons.filter((p) => p.role?.toLowerCase() !== "actor");
 
-  // OBS ÆNDR DETTE
-  const editButton = "shrink-0 font-mono text-xs uppercase tracking-wide border border-ink px-4 py-2 hover:bg-ink hover:text-white";
-  const editLink = "shrink-0 font-mono text-xs uppercase tracking-wide hover:underline";
+  
 
   return (
     <>
@@ -58,9 +56,10 @@ export default function MovieDetail() {
             {/* Top: titel og luk */}
             <div className="sticky top-0 bg-white flex items-baseline justify-between gap-6 border-b border-ink px-6 py-4 font-mono text-xs uppercase tracking-wide">
               <p>Edit: {movie.title}</p>
-              <button onClick={() => setIsEditing(false)} className="uppercase hover:underline">
-                Close ×
-              </button>
+          <button onClick={() => setIsEditing(false)} className="uppercase hover:underline">
+  Close ×
+</button>
+
             </div>
 
             {/* 01 Details / formMovie */}
@@ -101,9 +100,9 @@ export default function MovieDetail() {
               <div className="flex items-start justify-between gap-6">
                 <h1 className="mb-0">{movie.title}</h1>
                 <div className="shrink-0 flex flex-col gap-2">
-                  <button onClick={() => setIsEditing(true)} className={editButton}>
-                    Edit
-                  </button>
+                  <button onClick={() => setIsEditing(true)} className="shrink-0 font-mono text-xs uppercase tracking-wide border border-ink px-4 py-2 hover:bg-ink hover:text-white">
+  Edit
+</button>
                   <DeleteButton url={`http://localhost:3000/movies/${movie.id}`} name={movie.title} onDeleted={() => navigate("/movies")} />
                 </div>
               </div>
@@ -131,9 +130,9 @@ export default function MovieDetail() {
           <section className="flex flex-col gap-6">
             <div className="flex items-baseline justify-between gap-6 border-b border-ink pb-4">
               <h2 className="text-3xl mb-0">Top cast</h2>
-              <button onClick={() => setIsEditing(true)} className={editLink}>
-                Edit
-              </button>
+            <button onClick={() => setIsEditing(true)} className="shrink-0 font-mono text-xs uppercase tracking-wide hover:underline">
+  Edit
+</button>
             </div>
             <ul className="flex flex-col">
               {actors.slice(0, 6).map((person) => (
@@ -152,9 +151,9 @@ export default function MovieDetail() {
         <section className="flex flex-col gap-6">
           <div className="flex items-baseline justify-between gap-6 border-b border-ink pb-4">
             <h2 className="text-3xl mb-0">Cast &amp; Crew</h2>
-            <button onClick={() => setIsEditing(true)} className={editLink}>
-              Edit
-            </button>
+           <button onClick={() => setIsEditing(true)} className="shrink-0 font-mono text-xs uppercase tracking-wide hover:underline">
+  Edit
+</button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-x-12 gap-y-10">

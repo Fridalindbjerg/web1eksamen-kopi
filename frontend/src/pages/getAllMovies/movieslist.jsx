@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import ListCard from "../../components/listCard.jsx";
 import Card from "../../components/card.jsx";
-import FormMovie from "../../components/formMovie";
+import FormMovie from "../../components/formMovie.jsx";
 import { useNavigate } from "react-router";
 
 // øverst i komponenten, sammen med dine useState'er

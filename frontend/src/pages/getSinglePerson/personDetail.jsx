@@ -41,17 +41,13 @@ export default function PersonDetail() {
   if (error) return <p>{error}</p>;
   if (!person) return <p>Loading...</p>;
 
-  // OBS ÆNDR DETTE TIL KOMPONENT
-  const editButton = "shrink-0 font-mono text-xs uppercase tracking-wide border border-ink px-4 py-2 hover:bg-ink hover:text-white";
-  const editLink = "shrink-0 font-mono text-xs uppercase tracking-wide hover:underline";
-
   //funktion til at formatere datoer fra YYYY-MM-DD til DD-MM-YYYY, så de er lettere at læse for os danskere;)
-function formatDate(date) {
-  // Nogle personer har ingen dato. Så vis ingenting i stedet for at crashe.
-  if (!date) return "";
-  const [year, month, day] = date.split("-");
-  return `${day}-${month}-${year}`;
-}
+  function formatDate(date) {
+    // Nogle personer har ingen dato. Så vis ingenting i stedet for at crashe.
+    if (!date) return "";
+    const [year, month, day] = date.split("-");
+    return `${day}-${month}-${year}`;
+  }
 
   return (
     <>
@@ -96,24 +92,21 @@ function formatDate(date) {
               <div className="flex items-start justify-between gap-6">
                 <h1 className="mb-0">{person.name}</h1>
                 <div className="shrink-0 flex flex-col gap-2">
-                  <button onClick={() => setIsEditing(true)} className={editButton}>
+                  <button onClick={() => setIsEditing(true)} className="shrink-0 font-mono text-xs uppercase tracking-wide border border-ink px-4 py-2 hover:bg-ink hover:text-white">
                     Edit
                   </button>
                   <DeleteButton url={`http://localhost:3000/persons/${person.id}`} name={person.name} onDeleted={() => navigate("/persons")} />
                 </div>
               </div>
 
-              {/* <p className="font-mono text-xs uppercase tracking-wide">
-                {person.death_date ? `Died at ${person.age}` : `Age ${person.age}`} · {person.nationality} · {person.gender}
-              </p> */}
-     <p className="font-mono text-xs uppercase tracking-wide">
-  {formatDate(person.birth_date)}
-  {person.death_date && ` – ${formatDate(person.death_date)}`}
-  {" · "}
-  {person.death_date ? `Died at ${person.age}` : `Age ${person.age}`}
-  {" · "}
-  {person.nationality} · {person.gender}
-</p>
+              <p className="font-mono text-xs uppercase tracking-wide">
+                {formatDate(person.birth_date)}
+                {person.death_date && ` – ${formatDate(person.death_date)}`}
+                {" · "}
+                {person.death_date ? `Died at ${person.age}` : `Age ${person.age}`}
+                {" · "}
+                {person.nationality} · {person.gender}
+              </p>
 
               <p className="text-base leading-relaxed max-w-prose">{person.description}</p>
             </div>
@@ -124,8 +117,8 @@ function formatDate(date) {
             <div className="flex items-baseline justify-between gap-6 border-b border-ink pb-4">
               <h2 className="text-3xl mb-0">Movies</h2>
 
-              {/* knap til editor vindue */}
-              <button onClick={() => setIsEditing(true)} className={editLink}>
+              {/* knap til edit*/}
+              <button onClick={() => setIsEditing(true)} className="shrink-0 font-mono text-xs uppercase tracking-wide hover:underline">
                 Edit
               </button>
             </div>
