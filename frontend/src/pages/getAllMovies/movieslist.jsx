@@ -24,10 +24,8 @@ export default function MoviesList() {
 
   useEffect(() => {
     async function fetchMovies() {
-      const url = search.trim() === "" ? "http://localhost:3000/movies" : `http://localhost:3000/movies?search=${search}`;
-
       try {
-        const response = await fetch(url);
+        const response = await fetch("http://localhost:3000/movies");
         if (!response.ok) {
           const errorData = await response.json();
           throw new Error(errorData.message);
@@ -41,10 +39,12 @@ export default function MoviesList() {
     }
 
     fetchMovies();
-    // Sætter search som dependency så den opdaterer hver gang
-  }, [search]);
+  }, []);
 
   if (error) return <p>{error}</p>;
+
+  // Filtrerer listen ud fra søgefeltet. Søger i titlen, uanset store/små bogstaver
+  const filteredMovies = movies.filter((movie) => movie.title.toLowerCase().includes(search.toLowerCase()));
 
   return (
     // Overskrift, værktøjer og liste samlet i en div, så de hænger sammen
@@ -105,7 +105,7 @@ export default function MoviesList() {
       {/* her bruger vi conditonal rendering med komponenterne Card og ListCard, så brugeren selv kan vælge visning. Afhængigt af hvad der er kilkket i "view" i værktøjslisten */}
       {view === "list" ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12">
-          {movies.map((movie) => (
+          {filteredMovies.map((movie) => (
             <ListCard
               key={movie.id}
               to={`/movies/${movie.id}`}
@@ -119,7 +119,7 @@ export default function MoviesList() {
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-10">
-          {movies.map((movie) => (
+          {filteredMovies.map((movie) => (
             <Card key={movie.id} to={`/movies/${movie.id}`} image={movie.image} fallback="/default-movie.jpg" title={movie.title} subtitle={new Date(movie.release_date).getFullYear()} tag={movie.genre} />
           ))}
         </div>
