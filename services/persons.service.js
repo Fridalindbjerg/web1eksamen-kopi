@@ -1,10 +1,8 @@
 import * as personsRepository from "../repositories/persons.repository.js";
 import * as castCrewRepository from "../repositories/cast_crew.repository.js";
-
 import HTTPError from "../errorhandling/HTTPError.js";
 import { PersonDto } from "../dtos/persons.dto.js";
 import PersonModel from "../models/persons.model.js";
-
 
 //ny GET ALL funktion. til når vi skal filtrere personer baseret på deres rolle. fx hvis vi vil have alle skuespillere eller alle instruktører. Vi sender rollen med som parameter, og hvis der er en rolle, så kaldes getByRole i personsRepository, ellers kaldes getAll.
 export async function getAll(role, limit) {
@@ -35,6 +33,14 @@ export async function getAll(role, limit) {
   return personsRepository.getAll(limitNumber);
 }
 
+export async function getById(id) {
+  const person = await personsRepository.getById(id);
+
+  if (!person) throw new HTTPError(404, "Person does not exist");
+
+  return new PersonModel(person);
+}
+
 //------
 
 //Hjælpefunktion til at validere persondata og tjekke om datoerne for fødselsdag og dødsdag er gyldige.
@@ -53,15 +59,26 @@ function validatePerson(personData) {
 
   //if dødsdatoen er "mindre" end fødselsdagen så kastes en HHTP error med status 400 og en besked om, at dødsdatoen skal være efter fødselsdagen.
   //der står basically: death_date OG birth_date OG xyz. Altså, findes der en døsdato OG findes der en fødselsdato OG er dødsdatoen mindre end eller lig med fødselsdatoen, så kastes en HTTPError med status 400 og en besked om, at dødsdatoen skal være efter fødselsdatoen.
-  if (
-    death_date &&
-    birth_date &&
-    new Date(death_date) <= new Date(birth_date)
-  ) {
+  if (death_date && birth_date && new Date(death_date) <= new Date(birth_date)) {
     throw new HTTPError(400, "Death date must be after birth date");
   }
 }
 
+// SearchQuery for persons filtreret for roles ("actor", "director" el. "crew")
+export async function search(searchQuery, role) {
+  // trim() fjerner mellemrum før og efter ord
+  searchQuery = searchQuery.trim();
+
+  if (searchQuery === "") {
+    throw new HTTPError(400, "Search cannot be empty");
+  }
+
+  if (role === "crew") {
+    return personsRepository.searchCrew(searchQuery);
+  }
+
+  return personsRepository.searchByRole(searchQuery, role);
+}
 
 export async function create(body) {
   const personData = PersonDto.parse(body);

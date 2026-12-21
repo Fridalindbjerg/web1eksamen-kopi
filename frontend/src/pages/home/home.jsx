@@ -37,7 +37,10 @@ export default function Home() {
     // limit bestemmer hvor mange backend skal sende, og setPersons er den set-funktion, vi gemmer dem med
     async function fetchPersonsByRole(role, limit, setPersons) {
       try {
-        const response = await fetch(`http://localhost:3000/persons?role=${role}&limit=${limit}`);
+        // ingen søgning: hent 6 personer
+        // hvis søgning: spørg backend efter personer der matcher
+        const response = await fetch(search.trim() === "" ? `http://localhost:3000/persons?role=${role}&limit=6` : `http://localhost:3000/persons?role=${role}&search=${search}`);
+
         if (!response.ok) {
           const errorData = await response.json();
           throw new Error(errorData.message);

@@ -32,8 +32,6 @@ export async function getById(id) {
   return result.rows;
 }
 
-
-
 //til filtrering af personer baseret på deres rolle BRUGES FEKS PÅ FORSIDEN I "ALL ACTORS" OG ALL DIRECTORS SECTIONER
 //Get persons with a specific role (fx "actor" eller "director")
 // implementeret limit
@@ -49,6 +47,42 @@ export async function getByRole(role, limit) {
      ORDER BY persons.id
      LIMIT $2`,
     [role, limit ?? null],
+  );
+  return result.rows;
+}
+
+// Search persons med specifikke roller (actor eller director) ved navn
+// DISTINCT: Fjerner rækker der er ens - så person kun kommer 1 gang.
+// order by person.name = alfabetisk sortering frem for id.
+export async function searchByRole(searchQuery, role) {
+  const result = await pool.query(
+    /* SQL */
+    `SELECT DISTINCT persons.id, persons.name, persons.birth_date, persons.death_date, persons.description, persons.gender, persons.nationality, persons.image, 
+    EXTRACT(YEAR FROM age(COALESCE(persons.death_date, CURRENT_DATE), persons.birth_date))::int AS age
+    FROM persons
+     JOIN cast_crew ON cast_crew.person_id = persons.id
+     JOIN roles ON roles.id = cast_crew.role_id
+     WHERE roles.name = $1
+     AND persons.name ILIKE $2
+     ORDER BY persons.name`,
+    [role, `%${searchQuery}%`],
+  );
+  return result.rows;
+}
+
+// Search i crew (alle roller undtagen actor og director) med navn
+export async function searchCrew(searchQuery) {
+  const result = await pool.query(
+    /* SQL */
+    `SELECT DISTINCT persons.id, persons.name, persons.birth_date, persons.death_date, persons.description, persons.gender, persons.nationality, persons.image, 
+    EXTRACT(YEAR FROM age(COALESCE(persons.death_date, CURRENT_DATE), persons.birth_date))::int AS age
+    FROM persons
+    JOIN cast_crew ON cast_crew.person_id = persons.id
+    JOIN roles ON roles.id = cast_crew.role_id
+    WHERE roles.name NOT IN ('actor', 'director')
+    AND persons.name ILIKE $1
+    ORDER BY persons.name`,
+    [`%${searchQuery}%`],
   );
   return result.rows;
 }
