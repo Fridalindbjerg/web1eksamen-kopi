@@ -7,7 +7,7 @@ export async function getAll(req, res) {
   // vi tjekker først, om clienten har skrevet noget i søgefeltet - hvis ja, hent det der søges efter
   if (search) {
     const movies = await moviesService.search(search);
-    res.status(200).json(movies);
+    return res.status(200).json(movies);
   }
 
   // hvis ikke client har søgt, så hent limited film
