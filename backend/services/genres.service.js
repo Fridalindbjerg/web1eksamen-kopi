@@ -1,4 +1,5 @@
 import * as genresRepository from "../repositories/genres.repository.js";
+import * as moviesRepository from "../repositories/movies.repository.js";
 import { GenreDto } from "../dtos/genres.dto.js";
 import HTTPError from "../errorhandling/HTTPError.js";
 
@@ -45,8 +46,18 @@ export async function update(id, body) {
 //OBS denne (DELETE) hedder remove og ikke delete, da delete er et
 //reserveret ord i JS.
 export async function remove(id) {
-  const deleted = await genresRepository.remove(id);
+  // 1. Findes genren?
+  const genre = await genresRepository.getById(id);
+  if (!genre) throw new HTTPError(404, "Genre does not exist");
 
-  if (!deleted) throw new HTTPError(404, `Nothing was deleted. No genre was found with id ${id}`, "Check if id is correct");
-  return deleted;
+  // 2. Bruges den i en film? Så må den ikke slettes
+  const isUsed = await moviesRepository.isGenreUsedInMovies(id);
+  if (isUsed)
+    throw new HTTPError(
+      409,
+      "This genre can't be deleted because it's used in one or more movies",
+    );
+
+  // 3. Slet den
+  return genresRepository.remove(id);
 }

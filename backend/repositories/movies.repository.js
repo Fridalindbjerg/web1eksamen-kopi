@@ -87,7 +87,14 @@ export async function create(movie) {
   const result = await pool.query(
     /* SQL */
     `INSERT INTO movies (title, genre_id, runtime, release_date, image, description) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
-    [movie.title, movie.genre_id, movie.runtime, movie.release_date, movie.image, movie.description],
+    [
+      movie.title,
+      movie.genre_id,
+      movie.runtime,
+      movie.release_date,
+      movie.image,
+      movie.description,
+    ],
   );
   if (result.rowCount === 0) return null;
   const updatedId = result.rows[0].id;
@@ -99,7 +106,15 @@ export async function update(id, movie) {
   const result = await pool.query(
     /* SQL */
     `UPDATE movies SET title = $1, genre_id = $2, runtime = $3, release_date = $4, image = $5, description = $6 WHERE id = $7 RETURNING id`,
-    [movie.title, movie.genre_id, movie.runtime, movie.release_date, movie.image, movie.description, id],
+    [
+      movie.title,
+      movie.genre_id,
+      movie.runtime,
+      movie.release_date,
+      movie.image,
+      movie.description,
+      id,
+    ],
   );
   if (result.rowCount === 0) return null;
   const updatedId = result.rows[0].id;
@@ -108,7 +123,10 @@ export async function update(id, movie) {
 
 //Delete single movie by ID
 export async function remove(id) {
-  const result = await pool.query(/* SQL */ `DELETE FROM movies WHERE id = $1`, [id]);
+  const result = await pool.query(
+    /* SQL */ `DELETE FROM movies WHERE id = $1`,
+    [id],
+  );
   return result.rowCount > 0;
 }
 
@@ -126,9 +144,25 @@ export async function findDuplicate(movie, id) {
     AND description IS NOT DISTINCT FROM $6
        AND id IS DISTINCT FROM $7
   `,
-    [movie.title, movie.genre_id, movie.runtime, movie.release_date, movie.image, movie.description, id],
+    [
+      movie.title,
+      movie.genre_id,
+      movie.runtime,
+      movie.release_date,
+      movie.image,
+      movie.description,
+      id,
+    ],
   );
 
   if (result.rowCount === 0) return null;
   return result.rows[0];
+}
+
+export async function isGenreUsedInMovies(genreId) {
+  const result = await pool.query(
+    "SELECT 1 FROM movies WHERE genre_id = $1 LIMIT 1",
+    [genreId],
+  );
+  return result.rowCount > 0;
 }

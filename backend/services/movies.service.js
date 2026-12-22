@@ -67,7 +67,11 @@ async function validateMovie(movieData, id) {
   // Tjekker om film med samme værdier allerede findes
   const duplicate = await moviesRepository.findDuplicate(movieData, id);
   if (duplicate) {
-    throw new HTTPError(409, "A movie with exactly the same data already exists", "Change at least one field");
+    throw new HTTPError(
+      409,
+      "A movie with exactly the same data already exists",
+      "Change at least one field",
+    );
   }
 }
 
@@ -101,6 +105,10 @@ export async function update(id, body) {
 export async function remove(id) {
   const deleted = await moviesRepository.remove(id);
 
-  if (!deleted) throw new HTTPError(404, `Nothing was deleted. No movie found with id ${id}`, "Check if id is correct");
+  if (!deleted)
+    throw new HTTPError(
+      404,
+      `Nothing was deleted. No movie found with id ${id}`,
+    );
   return deleted;
 }
