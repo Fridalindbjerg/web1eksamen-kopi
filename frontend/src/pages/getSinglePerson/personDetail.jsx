@@ -79,7 +79,7 @@ export default function PersonDetail() {
       )}
       {/* ------------EDIT PERSON WINDOW SLUT ------------------ */}
 
-      <main>
+      <div>
         {/* helt samme opbygning som movieDetail. person info til venstre (fylder 2/3), film til højre (fylder 1/3) */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-x-12 gap-y-16">
           {/* Person: billede og info */}
@@ -135,7 +135,7 @@ export default function PersonDetail() {
             </ul>
           </section>
         </div>
-      </main>
+      </div>
     </>
   );
 }
