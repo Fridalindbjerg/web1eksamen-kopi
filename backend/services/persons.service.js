@@ -58,7 +58,7 @@ function validatePerson(personData) {
   }
 
   //if dødsdatoen er "mindre" end fødselsdagen så kastes en HHTP error med status 400 og en besked om, at dødsdatoen skal være efter fødselsdagen.
-  //der står basically: death_date OG birth_date OG xyz. Altså, findes der en døsdato OG findes der en fødselsdato OG er dødsdatoen mindre end eller lig med fødselsdatoen, så kastes en HTTPError med status 400 og en besked om, at dødsdatoen skal være efter fødselsdatoen.
+  //der står basically: death_date OG birth_date OG xyz. Altså, findes der en dødsdato OG findes der en fødselsdato OG er dødsdatoen mindre end eller lig med fødselsdatoen, så kastes en HTTPError med status 400 og en besked om, at dødsdatoen skal være efter fødselsdatoen.
   if (death_date && birth_date && new Date(death_date) <= new Date(birth_date)) {
     throw new HTTPError(400, "Death date must be after birth date");
   }

@@ -39,7 +39,7 @@ export default function Home() {
       try {
         // ingen søgning: hent 6 personer
         // hvis søgning: spørg backend efter personer der matcher
-        const response = await fetch(search.trim() === "" ? `http://localhost:3000/persons?role=${role}&limit=6` : `http://localhost:3000/persons?role=${role}&search=${search}`);
+        const response = await fetch(search.trim() === "" ? `http://localhost:3000/persons?role=${role}&limit=${limit}` : `http://localhost:3000/persons?role=${role}&search=${search}`);
 
         if (!response.ok) {
           const errorData = await response.json();
@@ -88,7 +88,7 @@ export default function Home() {
       </CardSection>
 
       {/* Crew: (alle andre roller osv)*/}
-      <CardSection title="All crew" totalItems={crew.length} seeAll="/persons?role=crew" grid="grid grid-cols sm:grid-cols-2 lg:grid-cols-4 gap-x-4">
+      <CardSection title="All crew" totalItems={crew.length} seeAll="/persons?role=crew" grid="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4">
         {crew.map((person) => (
           <Link key={person.id} to={`/persons/${person.id}`} className="flex justify-between border-b border-ink/20 py-2 text-sm hover:underline">
             <span>{person.name}</span>
