@@ -2,7 +2,7 @@ import * as genresRepository from "../repositories/genres.repository.js";
 import { GenreDto } from "../dtos/genres.dto.js";
 import HTTPError from "../errorhandling/HTTPError.js";
 
-// Get single movie by id
+// Get single genre by id
 export async function getById(id) {
   const genre = await genresRepository.getById(id);
   if (!genre) throw new HTTPError(404, "Genre not found");
@@ -27,6 +27,12 @@ export async function create(body) {
 // Update existing genre
 export async function update(id, body) {
   const newGenreData = GenreDto.parse(body);
+
+  const doesExist = await genresRepository.getByName(newGenreData.name);
+
+  if (doesExist && doesExist.id !== Number(id)) {
+    throw new HTTPError(409, "Genre already exists");
+  }
 
   const genre = await genresRepository.update(id, newGenreData);
 
