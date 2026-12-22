@@ -100,7 +100,12 @@ update:
 
 remove:
 
-- standard crud, behøver ikke forklarin
+- sender id med som parameter
+- sætter genre med getById fra genres repo
+- tjekker med if om genre findes, hvis den ikke gør, så sender vi 404
+- sætter isUsed med isGenreUsedInMovies fra movies repo
+- tjekker med if. Hvis den bliver brugt, så smider vi 409
+- returnerer remove fra genres repo med id
 
 ## ROLES
 
@@ -122,9 +127,4 @@ update:
 
 remove:
 
-- sender id med som parameter
-- sætter role med getById fra roles repo
-- tjekker med if om role findes, hvis den ikke gør, så sender vi 404
-- sætter isUsed med isRoleUsedInCastCrew fra castcrew repo
-- tjekker med if. Hvis den bliver brugt, så smider vi 409
-- returnerer remove fra roles repo med id
+- se forklaring i genres update
