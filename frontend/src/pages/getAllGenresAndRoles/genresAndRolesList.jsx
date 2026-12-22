@@ -114,7 +114,7 @@ export default function GetAllGenresAndRoles() {
                 {genre.name}
                 <button
                   type="button"
-                  onClick={() => handleRemove("names", genre.id, genre.name)}
+                  onClick={() => handleRemove("genres", genre.id, genre.name)}
                   className="font-mono text-xs uppercase hover:underline"
                 >
                   Delete ×
