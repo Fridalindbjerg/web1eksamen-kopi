@@ -25,6 +25,12 @@ export async function create(body) {
 
 export async function update(id, body) {
   const newRoleData = RoleDto.parse(body);
+
+  const doesExist = await rolesRepository.getByName(newRoleData.name);
+
+  if (doesExist && doesExist.id !== Number(id)) {
+    throw new HTTPError(409, "Role already exists");
+  }
   const role = await rolesRepository.update(id, newRoleData);
   if (!role) throw new HTTPError(404, "Role does not exist");
   return role;
@@ -34,12 +40,12 @@ export async function remove(id) {
   const role = await rolesRepository.getById(id);
   if (!role) throw new HTTPError(404, "Role does not exist");
 
-  if (await castCrewRepository.isRoleUsedInCastCrew(id)) {
+  const isUsed = await castCrewRepository.isRoleUsedInCastCrew(id);
+  if (isUsed)
     throw new HTTPError(
       409,
       "This role can't be deleted because it's used in one or more movies",
     );
-  }
 
   return rolesRepository.remove(id);
 }
